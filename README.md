@@ -8,9 +8,11 @@
 
 **[Abrir o painel com a calculadora de amostra](https://carvalhoo3.github.io/teste-ab-decisao/painel.html)**
 
-![Efeito do título em pergunta com intervalo de confiança, na análise principal e por segmento](graficos/resultado_ic.png)
+[![Painel do teste A/B no computador e no celular: título em pergunta teve −10,7% de cliques, decisão de não lançar](img/capa.png)](https://carvalhoo3.github.io/teste-ab-decisao/painel.html)
 
 O projeto segue o processo de uma equipe de experimentação: hipótese e regra de decisão escritas antes de abrir os dados ([PLANO-DO-TESTE.md](PLANO-DO-TESTE.md)), checagem de qualidade antes do resultado, tamanho de amostra, resultado com intervalo de confiança, segmentos com correção para múltiplas comparações e a decisão em uma frase.
+
+![Efeito do título em pergunta com intervalo de confiança, na análise principal e por segmento](graficos/resultado_ic.png)
 
 ## O que achei
 
@@ -105,6 +107,8 @@ python -m venv .venv
 ```
 
 O script baixa a base do OSF (cerca de 66 MB) para `dados/`, monta o banco SQLite, roda as consultas e gera `resultados/`, `graficos/` e `painel.html`. Ele para com erro se a base mudar de tamanho ou se uma premissa dos textos deixar de valer (por exemplo, a decisão).
+
+As imagens de prévia (capa deste README, `og.png` da prévia do link e a imagem do post) saem do painel de verdade: `previews/gerar_previews.py` abre o `painel.html` no navegador com Playwright, confere em 1440, 390 e 360 px (sem erro no console, sem rolagem lateral, números iguais ao `numeros.json`) e monta as imagens com as telas. Precisa do pacote `playwright`, que não faz parte da análise.
 
 Para baixar a base à mão:
 

@@ -312,46 +312,6 @@ def graficos(n, por_mes):
     plt.close(fig)
 
 
-def imagem_linkedin(n):
-    """Imagem 1080x1350 para o post (fica fora do git): número principal + gráfico que prova."""
-    t = textos(n)
-    fig = plt.figure(figsize=(7.2, 9), dpi=150)
-    fig.patch.set_facecolor("#ECEEE9")
-    fig.text(0.07, 0.93, "Teste A/B do jeito certo", fontsize=13, color=GRAFITE, fontweight="bold")
-    fig.text(0.07, 0.83, t["lift"], fontsize=64, color=TINTA, fontweight="bold")
-    fig.text(0.07, 0.765, "de cliques quando o título é uma pergunta", fontsize=15, color=TINTA)
-    fig.text(0.07, 0.725, f"IC 95%: {t['ic_baixo']} a {t['ic_alto']} · {t['testes_analise']} testes A/B reais",
-             fontsize=11, color=GRAFITE)
-    fig.text(0.07, 0.675, "Decisão: não lançar como regra", fontsize=15, color=TINTA, fontweight="bold",
-             bbox=dict(facecolor=AMARELO, edgecolor="none", pad=4))
-    ax = fig.add_axes([0.07, 0.25, 0.86, 0.36])
-    ax.set_facecolor("#ECEEE9")
-    linhas = [("Análise principal", n["resultado"])] + [(s["segmento"], s) for s in n["segmentos"]]
-    ax.axvspan(-5, 5, color="#E1E5DE")
-    ax.axvline(0, color=TINTA, linestyle="--", linewidth=1.2)
-    for i, (nome, s) in enumerate(linhas):
-        y = len(linhas) - 1 - i
-        ax.plot([s["lift_ic_baixo_pct"], s["lift_ic_alto_pct"]], [y, y], color=COBALTO if i == 0 else GRAFITE,
-                linewidth=5, solid_capstyle="round")
-        ax.plot(s["lift_pct"], y, "o", color=AMARELO if i == 0 else "#F7F8F5", markeredgecolor=TINTA,
-                markersize=11 if i == 0 else 8)
-        ax.text(-31.5, y, nome, va="center", fontsize=11, color=TINTA, fontweight="bold" if i == 0 else "normal")
-    ax.set_xlim(-32, 10)
-    ax.set_yticks([])
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.tick_params(colors=GRAFITE, labelsize=10, length=0)
-    ax.set_xticks([-15, -10, -5, 0, 5, 10])
-    ax.set_xticklabels(["−15%", "−10%", "−5%", "0", "+5%", "+10%"])
-    fig.text(0.07, 0.205, "Todos os segmentos abaixo de zero (com correção de Holm).", fontsize=11, color=GRAFITE)
-    fig.text(0.07, 0.165, f"Antes do resultado, a checagem de divisão do tráfego marcou {t['srm_reprovados']}",
-             fontsize=11, color=GRAFITE)
-    fig.text(0.07, 0.14, "testes com o sorteio quebrado.", fontsize=11, color=GRAFITE)
-    fig.text(0.07, 0.05, "Luan Carvalho · github.com/CarvalhoO3/teste-ab-decisao", fontsize=12,
-             color=TINTA, fontweight="bold")
-    fig.savefig(PASTA / "linkedin-imagem.png", dpi=150, facecolor=fig.get_facecolor())
-    plt.close(fig)
-
-
 def escrever_conclusoes(n):
     t = textos(n)
     texto = f"""# Conclusões (geradas pelo analise.py)
@@ -511,7 +471,6 @@ def main():
         json.dump(numeros, f, ensure_ascii=False, indent=2, default=float)
 
     graficos(numeros, por_mes)
-    imagem_linkedin(numeros)
     escrever_conclusoes(numeros)
     gerar_painel(numeros, por_mes, principal)
     con.close()

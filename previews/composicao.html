@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<title>Composição das prévias</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Composição das prévias (post, og:image e capa do README) com as telas reais do painel.
+   Mesma identidade do portfólio: papel frio, tinta grafite, cobalto e marca-texto amarelo. */
+:root { --papel: #ECEEE9; --papel-2: #E1E5DE; --folha: #F7F8F5; --tinta: #18202D; --grafite: #475163; --cobalto: #2B45D8; --marca: #F2C230; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: var(--w); height: var(--h); overflow: hidden; position: relative; background: var(--papel); color: var(--tinta);
+  font-family: "Schibsted Grotesk", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+/* trama de pontos bem leve, só para dar matéria ao fundo */
+body::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(24, 32, 45, 0.09) 1px, transparent 1.2px); background-size: 22px 22px; }
+p { margin: 0; }
+.assinatura { display: flex; align-items: center; gap: 0.55em; font-weight: 700; color: var(--tinta); }
+.assinatura small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.grifo { display: inline-block; padding: 0 0.05em; background: linear-gradient(transparent 70%, var(--marca) 70%, var(--marca) 89%, transparent 89%); }
+.carimbo { display: inline-block; background: var(--marca); color: var(--tinta); font-weight: 750; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--tinta); }
+.grifo::first-letter { margin-right: 0.05em; }
+.numero { font-weight: 800; letter-spacing: -0.015em; line-height: 0.9; }
+
+/* aparelhos */
+.navegador { position: absolute; background: var(--folha); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 0 0 1.5px rgba(24, 32, 45, 0.85), 0 2px 4px rgba(24, 32, 45, 0.12), 0 40px 80px -30px rgba(24, 32, 45, 0.55); }
+.barra-nav { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; background: var(--tinta); }
+.barra-nav i { width: 11px; height: 11px; border-radius: 50%; background: rgba(236, 238, 233, 0.35); }
+.barra-nav span { margin-left: 14px; padding: 4px 14px; border-radius: 999px; background: rgba(236, 238, 233, 0.12); color: #C9CED6; font-size: 15px; }
+.navegador img { display: block; width: 100%; height: calc(100% - 40px); object-fit: cover; object-position: top; }
+.celular { position: absolute; padding: 10px; border-radius: 44px; background: var(--tinta);
+  box-shadow: 0 2px 4px rgba(24, 32, 45, 0.2), 0 40px 70px -25px rgba(24, 32, 45, 0.65); }
+.celular img { display: block; width: 100%; border-radius: 34px; }
+
+.marcas { list-style: none; margin: 0; padding: 0; display: grid; }
+.marcas li { display: grid; grid-template-columns: auto 1fr; column-gap: 0.6em; align-items: start; }
+.marcas b { display: block; font-weight: 750; letter-spacing: -0.01em; }
+.marcas span.t { color: var(--grafite); }
+.marcas .n { display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--papel); font-weight: 750; }
+.marcas li.alerta .n { background: var(--marca); color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); }
+
+/* ---------- post do LinkedIn 1080 x 1350 ---------- */
+.post { --w: 1080px; --h: 1350px; }
+.post .topo { position: absolute; left: 72px; right: 72px; top: 60px; }
+.post .assinatura { font-size: 28px; }
+.post .pergunta { margin-top: 46px; font-size: 52px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.post .numero { margin-top: 6px; font-size: 230px; margin-left: -10px; }
+.post .linha { display: flex; align-items: center; gap: 26px; margin-top: 18px; }
+.post .linha .sub { font-size: 52px; font-weight: 700; letter-spacing: -0.03em; }
+.post .carimbo { font-size: 38px; padding: 8px 20px; }
+.post .ic { margin-top: 22px; font-size: 29px; color: var(--grafite); }
+.post .navegador { left: 300px; top: 598px; width: 840px; height: 430px; }
+.post .celular { left: 56px; top: 622px; width: 250px; }
+.post .marcas { position: absolute; left: 344px; right: 48px; top: 1062px; gap: 16px; font-size: 24px; line-height: 1.25; }
+.post .marcas b { font-size: 29px; line-height: 1.2; }
+.post .marcas span.t { display: none; }
+.post .marcas .n { width: 42px; height: 42px; font-size: 22px; }
+.post .rodape { position: absolute; left: 72px; right: 72px; bottom: 34px; padding-top: 18px; border-top: 2px solid var(--tinta); font-size: 26px; color: var(--grafite); }
+.post .rodape b { color: var(--tinta); }
+
+/* ---------- og:image e capa do README 1200 x 630 ---------- */
+.og { --w: 1200px; --h: 630px; }
+.og .texto { position: absolute; left: 60px; top: 48px; width: 560px; }
+.og .assinatura { font-size: 21px; }
+.og .pergunta { margin-top: 34px; font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; }
+.og .numero { margin-top: 4px; font-size: 140px; margin-left: -6px; }
+.og .linha { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+.og .sub { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; }
+.og .carimbo { font-size: 23px; padding: 5px 13px; }
+.og .ic { margin-top: 14px; font-size: 18px; color: var(--grafite); }
+.og .marcas { position: absolute; left: 60px; top: 432px; width: 520px; gap: 12px; font-size: 17px; line-height: 1.25; padding-top: 18px; border-top: 2px solid var(--tinta); }
+.og .marcas b { font-size: 18px; }
+.og .marcas span.t { display: none; }
+.og .marcas .n { width: 28px; height: 28px; font-size: 14px; }
+.og .navegador { left: 680px; top: 56px; width: 640px; height: 420px; }
+.og .barra-nav { height: 30px; } .og .barra-nav i { width: 9px; height: 9px; } .og .barra-nav span { font-size: 12px; }
+.og .navegador img { height: calc(100% - 30px); }
+.og .celular { left: 610px; top: 236px; width: 196px; padding: 7px; border-radius: 30px; }
+.og .celular img { border-radius: 24px; }
+.og .rodape { position: absolute; left: 60px; bottom: 28px; font-size: 15px; color: var(--grafite); }
+.og .rodape b { color: var(--tinta); }
+</style>
+</head>
+<body class="{{modo}}">
+  <div class="topo texto">
+    <p class="assinatura"><svg width="1em" height="1em" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="#18202D"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="#18202D"/></svg>{{autor}} <small>· {{projeto}}</small></p>
+    <p class="pergunta">{{pergunta}}</p>
+    <p class="numero"><span class="grifo">{{lift}}</span></p>
+    <div class="linha">
+      <p class="sub">{{sub}}</p>
+      <p class="carimbo">{{decisao}}</p>
+    </div>
+    <p class="ic">{{ic}}</p>
+  </div>
+
+  <div class="navegador"><div class="barra-nav"><i></i><i></i><i></i><span>carvalhoo3.github.io/teste-ab-decisao</span></div><img src="telas/{{desktop}}" alt=""></div>
+  <div class="celular"><img src="telas/celular.png" alt=""></div>
+
+  <ul class="marcas">
+    <li class="alerta"><span class="n">!</span><span><b>{{m1}}</b> <span class="t">{{m1t}}</span></span></li>
+    <li><span class="n">=</span><span><b>{{m2}}</b> <span class="t">{{m2t}}</span></span></li>
+    <li><span class="n">{ }</span><span><b>{{m3}}</b> <span class="t">{{m3t}}</span></span></li>
+  </ul>
+  <p class="rodape"><b>github.com/CarvalhoO3/teste-ab-decisao</b> · {{rodape}}</p>
+</body>
+</html>

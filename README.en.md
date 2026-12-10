@@ -8,9 +8,11 @@
 
 **[Open the dashboard with the sample size calculator](https://carvalhoo3.github.io/teste-ab-decisao/painel.html)** (in Portuguese)
 
-![Effect of question headlines with confidence intervals, overall and by segment](graficos/resultado_ic.png)
+[![Dashboard on desktop and mobile: question headlines got 10.7% fewer clicks, decision: don't ship](img/capa-en.png)](https://carvalhoo3.github.io/teste-ab-decisao/painel.html)
 
 The project follows the workflow of an experimentation team: hypothesis, metric and decision rule written before opening the data ([PLANO-DO-TESTE.md](PLANO-DO-TESTE.md), in Portuguese), data quality checks before looking at results, sample size and power, effect with a confidence interval, segments with a multiple comparison correction, and a one-line decision.
+
+![Effect of question headlines with confidence intervals, overall and by segment](graficos/resultado_ic.png)
 
 ## Findings
 
@@ -44,6 +46,8 @@ python -m venv .venv
 ```
 
 The script downloads the data from OSF (about 66 MB) into `dados/` and rebuilds `resultados/`, `graficos/` and `painel.html`.
+
+The preview images (this README's cover, the link preview `og.png` and the post image) come from the real dashboard: `previews/gerar_previews.py` opens `painel.html` with Playwright, checks it at 1440, 390 and 360 px (no console errors, no horizontal scroll, numbers matching `numeros.json`) and composes the images from the screenshots. It needs the `playwright` package, which is not part of the analysis.
 
 ## Tools
 

@@ -6,6 +6,21 @@
 <title>Teste A/B do jeito certo: da pergunta à decisão | Luan Carvalho</title>
 <meta name="description" content="{{testes_analise}} testes A/B reais de títulos: plano antes de olhar, checagem de divisão do tráfego, tamanho de amostra, intervalo de confiança e a decisão. Calculadora de amostra e duração.">
 <meta name="theme-color" content="#ECEEE9">
+<link rel="canonical" href="https://carvalhoo3.github.io/teste-ab-decisao/painel.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Luan Carvalho, portfólio de dados">
+<meta property="og:url" content="https://carvalhoo3.github.io/teste-ab-decisao/painel.html">
+<meta property="og:title" content="Teste A/B do jeito certo: título em pergunta teve {{lift}} de cliques">
+<meta property="og:description" content="{{testes_analise}} testes A/B reais de títulos, plano escrito antes, checagem de divisão do tráfego que achou um defeito real da base, intervalo de confiança e calculadora de amostra. Decisão: {{decisao}}.">
+<meta property="og:image" content="https://carvalhoo3.github.io/teste-ab-decisao/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Painel do teste A/B no computador e no celular, com o efeito de {{lift}} e a decisão de não lançar">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Teste A/B do jeito certo: título em pergunta teve {{lift}} de cliques">
+<meta name="twitter:description" content="{{testes_analise}} testes A/B reais, checagem de divisão do tráfego, intervalo de confiança e calculadora de amostra. Decisão: {{decisao}}.">
+<meta name="twitter:image" content="https://carvalhoo3.github.io/teste-ab-decisao/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -342,6 +357,66 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
 .forest-sep { padding: 0.75rem 0.4rem 0.2rem !important; font-size: var(--mini); font-weight: 700; color: var(--grafite); }
 .forest-sep:hover { background: transparent !important; }
 .texto-longo p { max-width: 68ch; }
+
+/* Topo: lide e ações lado a lado no computador */
+.topo-grade { display: grid; gap: 1.5rem; }
+.acoes-topo { margin-top: 0; }
+.botao-principal { box-shadow: 0 1px 2px rgba(24, 32, 45, 0.18), 0 6px 16px -6px rgba(43, 69, 216, 0.55); }
+
+/* Veredito ao lado do título da régua */
+.decisao { position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(24, 32, 45, 0.06), 0 18px 40px -24px rgba(24, 32, 45, 0.35); }
+.decisao-cabeca { display: grid; gap: 1rem 2.5rem; }
+@media (min-width: 52rem) { .decisao-cabeca { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
+.veredito { order: -1; display: grid; justify-items: start; gap: 0.4rem; margin: 0; max-width: none; }
+@media (min-width: 52rem) { .veredito { order: 0; justify-items: end; text-align: right; } }
+.veredito-num { font-size: clamp(3rem, 2rem + 4vw, 5.25rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.88; }
+.veredito-rotulo { font-size: var(--mini); color: var(--grafite); }
+.carimbo { display: inline-block; padding: 0.3rem 0.7rem; border-radius: 3px; background: var(--marca-texto); color: var(--tinta); font-size: var(--pequeno); font-weight: 750; }
+
+/* Momento-assinatura: a régua se monta ao aparecer (eixo, zona, ponto vindo do zero, intervalo, decisão) */
+.regua-movel { position: absolute; inset: 0; }
+.com-js .regua-eixo { transform-origin: left; transform: scaleX(0); transition: transform 500ms var(--saida); }
+.com-js .regua-faixa, .com-js .regua-zero, .com-js .regua-rotulo.baixo, .com-js .regua-rotulo.fixo { opacity: 0; transition: opacity 320ms var(--saida) 220ms; }
+.com-js .regua-movel { transform: translateX(var(--de, 0)); transition: transform 800ms var(--saida) 380ms; }
+.com-js .regua-ic { transform: scaleX(0); transition: transform 450ms var(--saida) 1000ms; }
+.com-js .regua.viva .regua-eixo, .com-js .regua.viva .regua-movel, .com-js .regua.viva .regua-ic { transform: none; }
+.com-js .regua.viva .regua-faixa, .com-js .regua.viva .regua-zero, .com-js .regua.viva .regua-rotulo { opacity: 1; }
+.saidas li { transition: border-color 300ms var(--saida), background-color 300ms var(--saida), box-shadow 300ms var(--saida); }
+.com-js .decisao:not(.viva) .carimbo { opacity: 0; transform: translateY(4px); }
+.carimbo { transition: opacity 300ms var(--saida), transform 300ms var(--saida); }
+
+/* O caminho do trabalho, em ordem: também é atalho para cada seção */
+.processo { margin: 2rem 0 0; }
+.processo ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+.processo a {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 0.75rem; height: 100%;
+  padding: 0.9rem 0 0.25rem; border-top: 2px solid var(--tinta); color: var(--tinta); text-decoration: none;
+}
+.processo b { font-size: var(--pequeno); line-height: 1.3; transition: color var(--rapido) var(--saida); }
+.processo a > span:last-child { grid-column: 2; font-size: var(--mini); color: var(--grafite); line-height: 1.45; }
+.p-num {
+  grid-row: span 2; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  background: var(--tinta); color: var(--papel); font-size: var(--mini); font-weight: 700;
+  transition: transform var(--rapido) var(--saida), background-color var(--rapido) var(--saida);
+}
+.processo li:nth-child(2) .p-num { background: var(--marca-texto); color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.processo a:hover b { color: var(--cobalto); text-decoration: underline; text-decoration-thickness: 1px; }
+.processo a:hover .p-num { transform: translateY(-2px); }
+
+/* Calculadora: o número corre até o valor novo e o que mudou acende */
+@keyframes acende { from { background-color: rgba(242, 194, 48, 0.4); } to { background-color: rgba(242, 194, 48, 0); } }
+.calc-linhas dd { padding: 0 0.3rem; margin-right: -0.3rem; border-radius: 3px; }
+.calc-linhas dd.mudou { animation: acende 900ms var(--saida); }
+.semanas { display: flex; flex-wrap: wrap; gap: 3px; margin: 0.9rem 0 0; }
+.semanas i { width: 1rem; height: 0.55rem; border-radius: 2px; background: rgba(236, 238, 233, 0.18); transition: background-color 240ms var(--saida); }
+.semanas i.cheia { background: var(--marca-texto); }
+.semanas-rotulo { margin: 0.35rem 0 0; font-size: 0.75rem; color: #C9CED6; }
+input[type="number"], select { transition: border-color var(--rapido) var(--saida), box-shadow var(--rapido) var(--saida); }
+input[type="number"]:focus-visible, select:focus-visible { border-color: var(--cobalto); }
+.botao-claro[data-feito] { background: var(--papel); color: var(--tinta); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-delay: 0ms !important; }
+}
 .coluna-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
 .colunas { position: relative; }
 @media (prefers-reduced-motion: reduce) {
@@ -377,11 +452,22 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
   <section class="topo" aria-labelledby="titulo">
     <p class="sobrelinha">Teste A/B do jeito certo · {{testes_analise}} testes reais de títulos do Upworthy, 2013 a 2015</p>
     <h1 id="titulo">Título em forma de pergunta trouxe menos cliques</h1>
-    <p class="lide">Escrevi a hipótese e a regra de decisão antes de abrir os dados. Nos testes que passaram nas checagens de qualidade, o título em pergunta teve <span class="grifo"><strong>{{lift}} de cliques</strong></span> em relação aos outros títulos do mesmo teste. Decisão: <strong>{{decisao}}</strong> a pergunta como regra de redação.</p>
+    <div class="topo-grade">
+      <p class="lide">Escrevi a hipótese e a regra de decisão antes de abrir os dados. Nos testes que passaram nas checagens de qualidade, o título em pergunta teve <span class="grifo"><strong>{{lift}} de cliques</strong></span> em relação aos outros títulos do mesmo teste. Decisão: <strong>{{decisao}}</strong> a pergunta como regra de redação.</p>
+      <div class="acoes acoes-topo">
+        <a class="botao botao-principal" href="#calculadora">Calcular a amostra do meu teste</a>
+        <a class="botao" href="https://github.com/CarvalhoO3/teste-ab-decisao">Ver o código no GitHub</a>
+      </div>
+    </div>
 
-    <div class="decisao" aria-labelledby="decisao-titulo">
-      <h2 id="decisao-titulo">A régua de decisão</h2>
-      <p class="apoio">A barra azul é o intervalo de confiança de 95% do efeito ({{ic_baixo}} a {{ic_alto}}). A faixa listrada é a zona de "efeito pequeno demais" (−5% a +5%), fixada no plano. O intervalo ficou inteiro abaixo de zero.</p>
+    <div class="decisao" id="decisao" aria-labelledby="decisao-titulo">
+      <div class="decisao-cabeca">
+        <div>
+          <h2 id="decisao-titulo">A régua de decisão</h2>
+          <p class="apoio">A barra azul é o intervalo de confiança de 95% do efeito ({{ic_baixo}} a {{ic_alto}}). A faixa listrada é a zona de "efeito pequeno demais" (−5% a +5%), fixada no plano. O intervalo ficou inteiro abaixo de zero.</p>
+        </div>
+        <p class="veredito"><span class="veredito-num">{{lift}}</span><span class="veredito-rotulo">de cliques · IC 95% {{ic_baixo}} a {{ic_alto}}</span><span class="carimbo">Decisão: {{decisao}}</span></p>
+      </div>
       <div class="regua so-com-js" id="regua" role="img" aria-label="Intervalo de confiança de {{ic_baixo}} a {{ic_alto}}, inteiro abaixo de zero e fora da faixa de −5% a +5%."></div>
       <ul class="saidas" id="saidas">
         <li data-saida="não lançar"><b>Não lançar</b>Intervalo inteiro abaixo de zero, ou cruzando o zero dentro de −5% a +5%.</li>
@@ -389,6 +475,15 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
         <li data-saida="testar de novo"><b>Testar de novo</b>Intervalo cruza o zero e é largo demais para decidir.</li>
       </ul>
     </div>
+
+    <nav class="processo" aria-label="O que foi feito, em ordem">
+      <ol>
+        <li><a href="#plano"><span class="p-num">1</span><b>Plano antes de olhar</b><span>Hipótese, métrica e regra de decisão escritas antes de abrir os dados.</span></a></li>
+        <li><a href="#qualidade"><span class="p-num">2</span><b>Checagem que achou um defeito real</b><span>{{srm_reprovados}} testes com o sorteio quebrado, no período em que o site falhou.</span></a></li>
+        <li><a href="#calculadora"><span class="p-num">3</span><b>Calculadora de amostra</b><span>Quantos visitantes e quantos dias um teste precisa, com os números do seu site.</span></a></li>
+        <li><a href="#resultado"><span class="p-num">4</span><b>Resultado com intervalo</b><span>SQL para montar os testes, Python para a estatística, segmentos com correção de Holm.</span></a></li>
+      </ol>
+    </nav>
 
     <ul class="indicadores" aria-label="Números principais">
       <li><span class="ind-rotulo">Efeito do título em pergunta</span><span class="ind-valor">{{lift}}</span><span class="ind-contexto">IC 95% de {{ic_baixo}} a {{ic_alto}}. Taxa de clique {{taxa_pergunta}} contra {{taxa_outras}}.</span></li>
@@ -471,15 +566,18 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
             <div class="campo"><label for="c-poder">Poder</label><select id="c-poder"><option value="0.8416212" selected>80%</option><option value="1.2815516">90%</option></select></div>
           </div>
         </div>
-        <div class="calc-saida" aria-live="polite">
+        <div class="calc-saida">
           <p style="margin:0;font-size:var(--mini)">Visitantes por versão</p>
-          <output class="calc-grande" id="c-n" for="c-base c-efeito c-conf c-poder">{{n_versao}}</output>
+          <output class="calc-grande" id="c-n" for="c-base c-efeito c-conf c-poder" aria-live="off">{{n_versao}}</output>
           <dl class="calc-linhas">
             <div><dt>Total no teste</dt><dd id="c-total">-</dd></div>
             <div><dt>Duração</dt><dd id="c-dias">-</dd></div>
             <div><dt>Taxa que a versão nova precisa atingir</dt><dd id="c-alvo">-</dd></div>
           </dl>
-          <p class="calc-erro" id="c-erro" hidden></p>
+          <div class="semanas" id="c-semanas" aria-hidden="true"></div>
+          <p class="semanas-rotulo" id="c-semanas-rotulo" aria-hidden="true"></p>
+          <p class="so-leitor" id="c-anuncio" aria-live="polite"></p>
+          <p class="calc-erro" id="c-erro" role="alert" hidden></p>
           <p class="calc-nota">Arredonde a duração para semanas inteiras: o comportamento muda entre dias úteis e fim de semana. Mesma fórmula do analise.py (aproximação normal, teste dos dois lados).</p>
           <button type="button" class="botao botao-claro" id="c-exemplo">Usar os números deste estudo</button>
         </div>
@@ -608,17 +706,45 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
     var r = N.resultado, el = document.getElementById("regua");
     var min = -20, max = 10, pos = function (v) { return ((v - min) / (max - min) * 100) + "%"; };
     var h = "";
+    var origem = (r.lift_pct - r.lift_ic_baixo_pct) / (r.lift_ic_alto_pct - r.lift_ic_baixo_pct) * 100;
     h += '<span class="regua-faixa" style="left:' + pos(-5) + ';width:calc(' + pos(5) + ' - ' + pos(-5) + ')"></span>';
     h += '<span class="regua-eixo"></span><span class="regua-zero" style="left:' + pos(0) + '"></span>';
-    h += '<span class="regua-ic" style="left:' + pos(r.lift_ic_baixo_pct) + ';width:calc(' + pos(r.lift_ic_alto_pct) + ' - ' + pos(r.lift_ic_baixo_pct) + ')"></span>';
-    h += '<span class="regua-ponto" style="left:' + pos(r.lift_pct) + '"></span>';
-    h += '<span class="regua-rotulo cima" style="left:' + pos(r.lift_pct) + '"><strong>' + pct(r.lift_pct) + '</strong> pergunta</span>';
-    h += '<span class="regua-rotulo cima" style="left:' + pos(0) + '">0</span>';
+    h += '<span class="regua-rotulo cima fixo" style="left:' + pos(0) + '">0</span>';
     [-20, -15, -10, -5, 5, 10].forEach(function (v) { h += '<span class="regua-rotulo baixo" style="left:' + pos(v) + '">' + (v > 0 ? "+" : "") + pct(v, 0) + '</span>'; });
+    /* o ponto, o intervalo e o rótulo partem do zero e andam juntos até a estimativa */
+    h += '<span class="regua-movel" style="--de:' + (-r.lift_pct / (max - min) * 100) + '%">';
+    h += '<span class="regua-ic" style="left:' + pos(r.lift_ic_baixo_pct) + ';width:calc(' + pos(r.lift_ic_alto_pct) + ' - ' + pos(r.lift_ic_baixo_pct) + ');transform-origin:' + origem + '% 50%"></span>';
+    h += '<span class="regua-ponto" style="left:' + pos(r.lift_pct) + '"></span>';
+    h += '<span class="regua-rotulo cima" style="left:' + pos(r.lift_pct) + '"><strong id="regua-num">' + pct(r.lift_pct) + '</strong> pergunta</span>';
+    h += '</span>';
     el.innerHTML = h;
-    document.querySelectorAll("#saidas li").forEach(function (li) {
-      if (li.getAttribute("data-saida") === N.decisao) li.classList.add("escolhida");
-    });
+    var caixa = document.getElementById("decisao"), num = document.getElementById("regua-num");
+    function decidir() {
+      caixa.classList.add("viva");
+      document.querySelectorAll("#saidas li").forEach(function (li) {
+        if (li.getAttribute("data-saida") === N.decisao) li.classList.add("escolhida");
+      });
+    }
+    function montar() {
+      el.classList.add("viva");
+      if (reduz) { decidir(); return; }
+      /* o número corre de 0 até a estimativa no mesmo ritmo do ponto (curva expo de saída) */
+      var t0 = null, atraso = 380, dur = 800;
+      function passo(t) {
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, Math.max(0, (t - t0 - atraso) / dur));
+        var e = k === 1 ? 1 : 1 - Math.pow(2, -10 * k);
+        num.textContent = pct(r.lift_pct * e);
+        if (k < 1) requestAnimationFrame(passo); else num.textContent = pct(r.lift_pct);
+      }
+      requestAnimationFrame(passo);
+      setTimeout(decidir, 1450);
+    }
+    if (reduz || !("IntersectionObserver" in window)) { montar(); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { io.disconnect(); requestAnimationFrame(montar); }
+    }, { threshold: 0.35 });
+    io.observe(el);
   })();
 
   /* divisão do tráfego por mês */
@@ -664,23 +790,64 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
       else if (!(dia >= 1)) { erro = "Informe pelo menos 1 visitante por dia."; $("c-dia").setAttribute("aria-invalid", "true"); }
       else if (!(v >= 2 && v <= 10)) { erro = "Use de 2 a 10 versões."; $("c-versoes").setAttribute("aria-invalid", "true"); }
       $("c-erro").hidden = !erro; $("c-erro").textContent = erro;
-      if (erro) { $("c-n").textContent = "-"; $("c-total").textContent = "-"; $("c-dias").textContent = "-"; $("c-alvo").textContent = "-"; return; }
+      if (erro) {
+        nAtual = null; $("c-n").textContent = "-"; $("c-total").textContent = "-"; $("c-dias").textContent = "-"; $("c-alvo").textContent = "-";
+        $("c-semanas").innerHTML = ""; $("c-semanas-rotulo").textContent = ""; return;
+      }
       var p2 = base * (1 + ef);
       var h = Math.abs(2 * Math.asin(Math.sqrt(p2)) - 2 * Math.asin(Math.sqrt(base)));
       var n = Math.ceil(2 * Math.pow((za + zb) / h, 2));
-      var total = n * v, dias = Math.ceil(total / dia);
-      $("c-n").textContent = fmt(n, 0);
-      $("c-total").textContent = fmt(total, 0);
-      $("c-dias").textContent = fmt(dias, 0) + (dias === 1 ? " dia" : " dias") + (dias >= 7 ? " (" + fmt(Math.ceil(dias / 7), 0) + " sem.)" : "");
-      $("c-alvo").textContent = pct(p2 * 100, 2);
+      var total = n * v, dias = Math.ceil(total / dia), sem = Math.ceil(dias / 7);
+      correr(n);
+      trocar("c-total", fmt(total, 0));
+      trocar("c-dias", fmt(dias, 0) + (dias === 1 ? " dia" : " dias") + (dias >= 7 ? " (" + fmt(sem, 0) + " sem.)" : ""));
+      trocar("c-alvo", pct(p2 * 100, 2));
+      /* uma marca por semana de teste, até 12 */
+      var marcas = "";
+      for (var i = 0; i < 12; i++) marcas += '<i class="' + (i < sem ? "cheia" : "") + '"></i>';
+      $("c-semanas").innerHTML = marcas;
+      $("c-semanas-rotulo").textContent = sem > 12 ? "Mais de 12 semanas: um teste só não cabe num trimestre." : (sem === 1 ? "Cabe em 1 semana." : "Cabe em " + fmt(sem, 0) + " semanas.");
+      if (!pronto) return;
+      clearTimeout(anuncio);
+      anuncio = setTimeout(function () {
+        $("c-anuncio").textContent = fmt(n, 0) + " visitantes por versão, " + $("c-dias").textContent + ".";
+      }, 600);
+    }
+    /* microinterações: o número principal corre até o valor novo; o valor que mudou acende por um instante */
+    var nAtual = null, quadro = null, anuncio = null, pronto = false;
+    function correr(n) {
+      var el = $("c-n"), de = nAtual;
+      nAtual = n;
+      if (reduz || de === null || de === n) { el.textContent = fmt(n, 0); return; }
+      cancelAnimationFrame(quadro);
+      var t0 = null;
+      function passo(t) {
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / 320), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = fmt(Math.round(de + (n - de) * e), 0);
+        if (k < 1) quadro = requestAnimationFrame(passo);
+      }
+      quadro = requestAnimationFrame(passo);
+    }
+    function trocar(id, txt) {
+      var el = $(id);
+      if (el.textContent === txt) return;
+      el.textContent = txt;
+      if (reduz) return;
+      el.classList.remove("mudou"); void el.offsetWidth; el.classList.add("mudou");
     }
     campos.forEach(function (c) { c.addEventListener("input", calcular); c.addEventListener("change", calcular); });
-    $("c-exemplo").addEventListener("click", function () {
+    var botao = $("c-exemplo"), textoBotao = botao.textContent, volta = null;
+    botao.addEventListener("click", function () {
       $("c-base").value = D.t.taxa_base_campo;
       $("c-efeito").value = "5"; $("c-versoes").value = "2"; $("c-conf").value = "1.9599640"; $("c-poder").value = "0.8416212";
       calcular();
+      botao.setAttribute("data-feito", ""); botao.textContent = "Números do estudo aplicados";
+      clearTimeout(volta);
+      volta = setTimeout(function () { botao.removeAttribute("data-feito"); botao.textContent = textoBotao; }, 1800);
     });
     calcular();
+    pronto = true;
     var tip = document.getElementById("barra-tipico");
     tip.style.transform = "scaleX(" + (N.poder.mediana_menor_braco / N.poder.amostra_por_versao) + ")";
   })();
