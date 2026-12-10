@@ -1,0 +1,177 @@
+{
+  "base": {
+    "versoes": 105551,
+    "testes": 22743,
+    "versoes_pergunta": 7993,
+    "pct_versoes_pergunta": 7.572642608786274,
+    "inicio": "2013-01-24",
+    "fim": "2015-04-30"
+  },
+  "checagens": {
+    "versoes_na_base": 105551,
+    "testes_na_base": 22743,
+    "id_de_versao_repetido": 0,
+    "versao_repetida_mesmo_titulo_e_imagem": 15396,
+    "impressoes_zero": 0,
+    "cliques_maior_que_impressoes": 0,
+    "versao_sem_id_de_imagem": 131,
+    "testes_com_uma_versao_so": 2,
+    "testes_no_periodo_com_problema": 4907,
+    "versoes_com_titulo_pergunta": 7993
+  },
+  "divisao_trafego": {
+    "testes_checados": 22741,
+    "reprovados": 3530,
+    "pct_reprovados": 15.52262433490172,
+    "pct_reprovados_periodo_problema": 70.09174311926606,
+    "pct_reprovados_fora_periodo": 0.5158107198923525,
+    "testes_periodo_problema": 4905,
+    "reprovados_periodo_problema": 3438,
+    "reprovados_fora_periodo": 92,
+    "pct_dos_reprovados_no_periodo": 97.39376770538243
+  },
+  "funil": [
+    {
+      "ordem": 1,
+      "etapa": "Testes na base",
+      "testes": 22743,
+      "pct_da_base": 100.0,
+      "saem_nesta_etapa": null
+    },
+    {
+      "ordem": 2,
+      "etapa": "Têm título em pergunta e título comum",
+      "testes": 3222,
+      "pct_da_base": 14.2,
+      "saem_nesta_etapa": 19521.0
+    },
+    {
+      "ordem": 3,
+      "etapa": "Fora do período com problema conhecido",
+      "testes": 2571,
+      "pct_da_base": 11.3,
+      "saem_nesta_etapa": 651.0
+    },
+    {
+      "ordem": 4,
+      "etapa": "E passam na divisão do tráfego (entram na análise)",
+      "testes": 2557,
+      "pct_da_base": 11.2,
+      "saem_nesta_etapa": 14.0
+    }
+  ],
+  "resultado": {
+    "testes": 2557,
+    "impressoes_pergunta": 12419095,
+    "impressoes_outras": 30572458,
+    "cliques_pergunta": 121338,
+    "cliques_outras": 319995,
+    "taxa_pergunta_pct": 0.9770277141772408,
+    "taxa_outras_pct": 1.0466773721628795,
+    "lift_pct": -10.665996645816655,
+    "lift_ic_baixo_pct": -11.288575298898106,
+    "lift_ic_alto_pct": -10.03904872259238,
+    "ep_log_rr": 0.0035681826253350273,
+    "dif_por_mil": -1.1388350904430093,
+    "dif_ic_baixo_por_mil": -1.2077919434626512,
+    "dif_ic_alto_por_mil": -1.0698782374233675,
+    "p_valor": 0.0,
+    "qui_quadrado_cmh": 1001.2494527209527,
+    "razao_chances_statsmodels": 0.8918624108731422
+  },
+  "decisao": "não lançar",
+  "motivo": "o intervalo de confiança inteiro está abaixo de zero: a pergunta perde cliques",
+  "cliques_por_milhao": {
+    "centro": -1138.8350904430094,
+    "baixo": -1207.7919434626513,
+    "alto": -1069.8782374233674
+  },
+  "sensibilidade": {
+    "testes": 3222,
+    "impressoes_pergunta": 16181203,
+    "impressoes_outras": 37754496,
+    "cliques_pergunta": 178008,
+    "cliques_outras": 443334,
+    "taxa_pergunta_pct": 1.1000912602109991,
+    "taxa_outras_pct": 1.1742548490118898,
+    "lift_pct": -11.005322027897046,
+    "lift_ic_baixo_pct": -11.521377764058327,
+    "lift_ic_alto_pct": -10.486256372321401,
+    "ep_log_rr": 0.0029671992676541894,
+    "dif_por_mil": -1.3275464331350115,
+    "dif_ic_baixo_por_mil": -1.392218019964265,
+    "dif_ic_alto_por_mil": -1.2628748463057582,
+    "p_valor": 0.0,
+    "qui_quadrado_cmh": 1547.78314833703,
+    "razao_chances_statsmodels": 0.8881516198492159
+  },
+  "decisao_sensibilidade": "não lançar",
+  "poder": {
+    "taxa_base_pct": 1.0466773721628793,
+    "menor_efeito_pct": 5.0,
+    "alfa": 0.05,
+    "poder": 0.8,
+    "amostra_por_versao": 608220,
+    "mediana_menor_braco": 3606.0,
+    "testes_com_amostra": 0,
+    "pct_testes_com_amostra": 0.0,
+    "poder_analise_combinada_pct": 100.0
+  },
+  "segmentos": [
+    {
+      "grupo": "Ano",
+      "segmento": "2013",
+      "testes": 384,
+      "lift_pct": -8.505605104452451,
+      "lift_ic_baixo_pct": -9.985077653020724,
+      "lift_ic_alto_pct": -7.001816154059936,
+      "p_valor": 0.0,
+      "p_holm": 0.0,
+      "significativo_apos_holm": true
+    },
+    {
+      "grupo": "Ano",
+      "segmento": "2014",
+      "testes": 1837,
+      "lift_pct": -11.07273305128592,
+      "lift_ic_baixo_pct": -11.790187757804759,
+      "lift_ic_alto_pct": -10.349442925295914,
+      "p_valor": 0.0,
+      "p_holm": 0.0,
+      "significativo_apos_holm": true
+    },
+    {
+      "grupo": "Ano",
+      "segmento": "2015",
+      "testes": 336,
+      "lift_pct": -11.810591358026057,
+      "lift_ic_baixo_pct": -14.10072398760387,
+      "lift_ic_alto_pct": -9.459402248061831,
+      "p_valor": 0.0,
+      "p_holm": 0.0,
+      "significativo_apos_holm": true
+    },
+    {
+      "grupo": "Tipo de teste",
+      "segmento": "Só o título muda",
+      "testes": 2369,
+      "lift_pct": -10.425683664018893,
+      "lift_ic_baixo_pct": -11.077999528951155,
+      "lift_ic_alto_pct": -9.768582526764957,
+      "p_valor": 0.0,
+      "p_holm": 0.0,
+      "significativo_apos_holm": true
+    },
+    {
+      "grupo": "Tipo de teste",
+      "segmento": "Título e imagem mudam",
+      "testes": 188,
+      "lift_pct": -13.243887674119414,
+      "lift_ic_baixo_pct": -15.306676020302213,
+      "lift_ic_alto_pct": -11.13085810984289,
+      "p_valor": 0.0,
+      "p_holm": 0.0,
+      "significativo_apos_holm": true
+    }
+  ]
+}

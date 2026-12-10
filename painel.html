@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste A/B do jeito certo: da pergunta à decisão | Luan Carvalho</title>
+<meta name="description" content="2.557 testes A/B reais de títulos: plano antes de olhar, checagem de divisão do tráfego, tamanho de amostra, intervalo de confiança e a decisão. Calculadora de amostra e duração.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: a régua de decisão (intervalo de confiança contra a regra fixada antes). */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --marca-texto: #F2C230;
+  --abaixo: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só onde os valores se alinham (nesta fonte a pontuação também fica larga) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 52rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.75rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+select, input[type="search"] {
+  min-height: 44px; width: 100%; padding: 0 0.85rem;
+  font: inherit; font-size: 0.9375rem; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+select:hover, input[type="search"]:hover { border-color: var(--tinta); }
+
+/* Barras horizontais em HTML: crescem do zero e mudam de tamanho ao trocar a medida */
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.barra {
+  display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 0.15rem 0.75rem; align-items: center;
+  width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left;
+  transition: background-color var(--rapido);
+}
+button.barra { cursor: pointer; }
+.barra:hover, .barra.ativa { background: var(--papel-2); }
+.barra.ativa .barra-nome { font-weight: 700; }
+.barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
+.barra-trilho { position: relative; height: 0.85rem; }
+.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--cobalto); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia.abaixo { background: var(--abaixo); }
+.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-media { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
+.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (min-width: 40rem) {
+  .barras.largas .barra { grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) 4.5rem; }
+  .barras.largas .barra-nome { grid-column: auto; text-align: right; }
+}
+.legenda-media { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda-media span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda-media i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda-media i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
+
+/* Colunas verticais (dias de resposta, meses) */
+.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: 15rem; margin: 0; padding: 1.5rem 0 0; list-style: none; border-bottom: 1px solid var(--linha-forte); }
+.coluna { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 3px 3px 0 0; }
+.coluna:hover .coluna-cheia, .coluna:focus-visible .coluna-cheia { filter: brightness(1.2); }
+.coluna-cheia { width: 100%; height: 100%; background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; transition: transform 520ms var(--saida); }
+.coluna-cheia.fora { background: var(--abaixo); }
+.coluna-valor { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.6875rem; font-weight: 700; white-space: nowrap; }
+.coluna-valor.esconde-celular { display: none; }
+@media (min-width: 40rem) { .coluna-valor.esconde-celular { display: block; } }
+.eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0.35rem 0 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--grafite); text-align: center; line-height: 1.2; white-space: pre-line; }
+.eixo-titulo { margin: 0.5rem 0 0; font-size: var(--mini); color: var(--grafite); text-align: center; max-width: none; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Comparador */
+.comparar-controles { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .comparar-controles { grid-template-columns: 2fr 1fr; align-items: end; } }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.cartoes li { padding: 0.85rem 0.9rem; background: var(--papel); border-radius: 4px; }
+@media (min-width: 75rem) { .cartoes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 30rem) { .cartoes { grid-template-columns: 1fr 1fr; } .cartoes li:first-child { grid-column: 1 / -1; } }
+.c-rotulo { display: block; font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
+.c-valor { display: block; font-size: 1.5rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; margin: 0.2rem 0; }
+.c-geral { display: block; font-size: 0.75rem; color: var(--grafite); line-height: 1.4; }
+.sinal { font-weight: 700; color: var(--tinta); }
+.ranking { font-size: var(--pequeno); color: var(--grafite); margin: 0 0 1rem; max-width: none; }
+.ranking strong { color: var(--tinta); }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 34rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+td.nome { min-width: 9rem; }
+td.mini-barra { min-width: 6.5rem; font-weight: 650; }
+.trilho { position: relative; display: block; height: 0.5rem; margin-top: 0.3rem; background: var(--papel-2); border-radius: 2px; }
+.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--cobalto); }
+.trilho > span.abaixo { background: var(--abaixo); }
+.trilho > i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tinta); }
+.vazio { padding: 1.5rem 0.75rem; text-align: center; color: var(--grafite); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .comparar-controles, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+
+/* Próprio deste painel */
+.decisao { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.decisao h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+.decisao .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 70ch; }
+.regua { position: relative; height: 6.5rem; margin: 1.25rem 0.75rem 0; }
+.regua-eixo { position: absolute; left: 0; right: 0; top: 3.2rem; border-top: 1px solid var(--linha-forte); }
+.regua-faixa { position: absolute; top: 2.2rem; height: 2rem; background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); border-radius: 2px; }
+.regua-zero { position: absolute; top: 1.6rem; height: 3.2rem; border-left: 2px dashed var(--tinta); }
+.regua-ic { position: absolute; top: 2.95rem; height: 0.5rem; background: var(--cobalto); border-radius: 3px; }
+.regua-ponto { position: absolute; top: 2.65rem; width: 1.1rem; height: 1.1rem; margin-left: -0.55rem; border-radius: 50%; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); }
+.regua-rotulo { position: absolute; font-size: 0.75rem; color: var(--grafite); white-space: nowrap; transform: translateX(-50%); }
+.regua-rotulo.cima { top: 0.2rem; }
+.regua-rotulo.baixo { top: 4.5rem; }
+.regua-rotulo strong { color: var(--tinta); }
+.saidas { display: grid; gap: 0.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+@media (min-width: 44rem) { .saidas { grid-template-columns: repeat(3, 1fr); } }
+.saidas li { padding: 0.75rem 0.9rem; border: 1.5px solid var(--linha); border-radius: 4px; font-size: var(--mini); color: var(--grafite); line-height: 1.4; }
+.saidas li b { display: block; font-size: var(--pequeno); color: var(--tinta); }
+.saidas li.escolhida { border-color: var(--tinta); background: var(--papel); box-shadow: inset 4px 0 0 var(--marca-texto); }
+.saidas li.escolhida b::after { content: " · decisão"; font-weight: 600; color: var(--grafite); }
+.plano { display: grid; margin: 0; }
+.plano > div { display: grid; gap: 0.2rem 1.5rem; padding: 0.85rem 0; border-top: 1px solid var(--linha); }
+.plano > div:last-child { border-bottom: 1px solid var(--linha); }
+.plano dt { font-weight: 700; font-size: var(--pequeno); }
+.plano dd { margin: 0; color: var(--grafite); font-size: var(--pequeno); }
+@media (min-width: 40rem) { .plano > div { grid-template-columns: 10rem 1fr; } }
+.checagens { margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.checagens li { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; padding: 0.7rem 0; border-top: 1px solid var(--linha); font-size: var(--pequeno); }
+.checagens li:last-child { border-bottom: 1px solid var(--linha); }
+.checagens .estado { font-weight: 700; text-align: right; white-space: nowrap; }
+.checagens .estado.ok::before { content: "✓ "; color: var(--cobalto); }
+.checagens .estado.atencao::before { content: "! "; color: var(--tinta); background: var(--marca-texto); padding: 0 0.3em; border-radius: 2px; margin-right: 0.2em; }
+.checagens .estado.nao::before { content: "– "; color: var(--grafite); }
+.checagens small { grid-column: 1 / -1; color: var(--grafite); font-size: var(--mini); }
+.calc { display: grid; gap: 1.25rem; }
+@media (min-width: 52rem) { .calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.calc-campos { display: grid; gap: 0.9rem; grid-template-columns: 1fr 1fr; }
+.calc-campos .campo.largo { grid-column: 1 / -1; }
+input[type="number"] {
+  min-height: 44px; width: 100%; padding: 0 0.85rem;
+  font: inherit; font-size: 0.9375rem; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+}
+input[type="number"]:hover { border-color: var(--tinta); }
+input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px #B3261E; }
+.campo .dica-campo { font-size: 0.75rem; color: var(--grafite); }
+.calc-saida { padding: 1.25rem; background: var(--tinta); color: var(--papel); border-radius: var(--raio); }
+.calc-saida p { color: var(--papel); }
+.calc-grande { display: block; font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; margin: 0.25rem 0 0.75rem; }
+.calc-grande small { font-size: 0.45em; font-weight: 550; letter-spacing: 0; }
+.calc-linhas { display: grid; gap: 0.4rem; margin: 0; }
+.calc-linhas div { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.4rem; border-top: 1px solid rgba(236, 238, 233, 0.2); font-size: var(--pequeno); }
+.calc-linhas dt { color: #C9CED6; }
+.calc-linhas dd { margin: 0; font-weight: 700; text-align: right; }
+.calc-erro { margin: 0.75rem 0 0; color: var(--marca-texto); font-size: var(--mini); }
+.calc-nota { font-size: var(--mini); color: #C9CED6; margin: 0.9rem 0 0; }
+.botao-claro { border-color: var(--papel); color: var(--papel); min-height: 44px; margin-top: 0.9rem; }
+.botao-claro:hover { background: var(--papel); color: var(--tinta); }
+.comparar-amostra { display: grid; gap: 0.6rem; margin: 1.5rem 0 0; }
+.comparar-amostra .barra-trilho { height: 1.1rem; background: var(--papel-2); border-radius: 0 3px 3px 0; }
+.forest { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.15rem; }
+.forest li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1rem 0.75rem; padding: 0.45rem 0.4rem; border-radius: 4px; }
+.forest li:hover, .forest li:focus-visible { background: var(--papel-2); }
+@media (min-width: 40rem) { .forest li { grid-template-columns: 12rem minmax(0, 1fr) 4.5rem; align-items: center; } }
+.forest .f-nome { font-size: var(--mini); line-height: 1.3; }
+.forest .f-nome b { font-weight: 700; }
+.forest .f-trilho { position: relative; height: 1.5rem; }
+.forest .f-faixa { position: absolute; top: 0; bottom: 0; background: var(--papel-2); }
+.forest .f-zero { position: absolute; top: -0.2rem; bottom: -0.2rem; border-left: 2px dashed var(--tinta); }
+.forest .f-ic { position: absolute; top: 0.5rem; height: 0.5rem; background: var(--abaixo); border-radius: 3px; transition: left 520ms var(--saida), width 520ms var(--saida); }
+.forest .principal .f-ic { background: var(--cobalto); }
+.forest .f-ponto { position: absolute; top: 0.3rem; width: 0.9rem; height: 0.9rem; margin-left: -0.45rem; border-radius: 50%; background: var(--folha); box-shadow: 0 0 0 2px var(--tinta); transition: left 520ms var(--saida); }
+.forest .principal .f-ponto { background: var(--marca-texto); }
+.forest .f-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+.forest-eixo { position: relative; height: 1.2rem; margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--grafite); }
+@media (min-width: 40rem) { .forest-eixo { margin-left: calc(12rem + 1.15rem); margin-right: calc(4.5rem + 1.15rem); } }
+.forest-eixo span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.forest-sep { padding: 0.75rem 0.4rem 0.2rem !important; font-size: var(--mini); font-weight: 700; color: var(--grafite); }
+.forest-sep:hover { background: transparent !important; }
+.texto-longo p { max-width: 68ch; }
+.coluna-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.colunas { position: relative; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#qualidade">Qualidade</a></li>
+      <li class="nav-secao"><a href="#calculadora">Calculadora</a></li>
+      <li class="nav-secao"><a href="#resultado">Resultado</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/teste-ab-decisao">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Teste A/B do jeito certo · 2.557 testes reais de títulos do Upworthy, 2013 a 2015</p>
+    <h1 id="titulo">Título em forma de pergunta trouxe menos cliques</h1>
+    <p class="lide">Escrevi a hipótese e a regra de decisão antes de abrir os dados. Nos testes que passaram nas checagens de qualidade, o título em pergunta teve <span class="grifo"><strong>−10,7% de cliques</strong></span> em relação aos outros títulos do mesmo teste. Decisão: <strong>não lançar</strong> a pergunta como regra de redação.</p>
+
+    <div class="decisao" aria-labelledby="decisao-titulo">
+      <h2 id="decisao-titulo">A régua de decisão</h2>
+      <p class="apoio">A barra azul é o intervalo de confiança de 95% do efeito (−11,3% a −10,0%). A faixa listrada é a zona de "efeito pequeno demais" (−5% a +5%), fixada no plano. O intervalo ficou inteiro abaixo de zero.</p>
+      <div class="regua so-com-js" id="regua" role="img" aria-label="Intervalo de confiança de −11,3% a −10,0%, inteiro abaixo de zero e fora da faixa de −5% a +5%."></div>
+      <ul class="saidas" id="saidas">
+        <li data-saida="não lançar"><b>Não lançar</b>Intervalo inteiro abaixo de zero, ou cruzando o zero dentro de −5% a +5%.</li>
+        <li data-saida="lançar"><b>Lançar</b>Intervalo inteiro acima de zero.</li>
+        <li data-saida="testar de novo"><b>Testar de novo</b>Intervalo cruza o zero e é largo demais para decidir.</li>
+      </ul>
+    </div>
+
+    <ul class="indicadores" aria-label="Números principais">
+      <li><span class="ind-rotulo">Efeito do título em pergunta</span><span class="ind-valor">−10,7%</span><span class="ind-contexto">IC 95% de −11,3% a −10,0%. Taxa de clique 0,98% contra 1,05%.</span></li>
+      <li><span class="ind-rotulo">Cliques perdidos por milhão de impressões</span><span class="ind-valor">1.139</span><span class="ind-contexto">Entre 1.070 e 1.208 (IC 95%), se a regra fosse adotada.</span></li>
+      <li><span class="ind-rotulo">Testes que reprovaram na divisão do tráfego</span><span class="ind-valor">15,5%</span><span class="ind-contexto">3.530 de 22.741. 97,4% deles no período com falha conhecida.</span></li>
+      <li><span class="ind-rotulo">Amostra por versão para ver 5%</span><span class="ind-valor">608.220</span><span class="ind-contexto">Um teste típico tinha 3.606 no menor braço. Só juntando os testes dá para ver.</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="plano" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">1 · Antes de olhar</span>
+      <h2 id="s1">O que foi combinado antes de abrir os dados?</h2>
+      <p class="resposta">Uma hipótese, uma métrica e uma regra de decisão com três saídas possíveis. Nada disso mudou depois.</p>
+      <p class="apoio">Escolher a métrica depois de ver o resultado é a forma mais comum de achar um "vencedor" que não existe. O plano completo está em <a href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/main/PLANO-DO-TESTE.md">PLANO-DO-TESTE.md</a>.</p>
+    </div>
+    <div class="painel">
+      <dl class="plano">
+        <div><dt>Pergunta</dt><dd>Escrever o título em forma de pergunta (terminando com "?") traz mais cliques?</dd></div>
+        <div><dt>Hipótese nula</dt><dd>A taxa de clique é a mesma. Teste dos dois lados, significância de 5%.</dd></div>
+        <div><dt>Métrica principal</dt><dd>Taxa de clique: cliques ÷ impressões. Só uma.</dd></div>
+        <div><dt>Comparação</dt><dd>Dentro de cada teste (o site sorteava a versão de cada visitante): versões em pergunta contra as outras. Testes combinados com pesos pelo tamanho (Mantel-Haenszel).</dd></div>
+        <div><dt>Menor efeito que importa</dt><dd>5% relativos, com poder de 80%.</dd></div>
+        <div><dt>Segmentos</dt><dd>Ano e tipo de teste (só o título muda, ou título e imagem). 5 comparações, com correção de Holm.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="secao" id="qualidade" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">2 · Qualidade dos dados</span>
+      <h2 id="s2">Dá para confiar na divisão do tráfego?</h2>
+      <p class="resposta">Não em todos os testes. 3.530 de 22.741 reprovaram, e a checagem achou sozinha o período em que a randomização do site falhou.</p>
+      <p class="apoio">Num teste justo, cada versão recebe um número parecido de visitantes. Quando não recebe (sample ratio mismatch), o sorteio quebrou e o resultado não vale. Entre junho de 2013 e janeiro de 2014, 70,1% dos testes reprovaram; fora desse período, 0,5%. Os autores da base confirmam a falha nesse período.</p>
+    </div>
+    <div class="painel">
+      <p class="painel-titulo">% dos testes reprovados na divisão do tráfego, por mês de início<span>Qui-quadrado por teste, reprovado se p &lt; 0,001. Em amarelo, o período com falha conhecida.</span></p>
+      <img class="reserva-img" src="graficos/divisao_por_mes.png" alt="Gráfico de colunas: a porcentagem de testes reprovados na divisão do tráfego fica perto de zero, exceto de junho de 2013 a janeiro de 2014, quando passa de 50%.">
+      <div class="so-com-js">
+        <div class="colunas" id="meses" role="list" aria-label="Testes reprovados por mês"></div>
+        <ol class="eixo" id="meses-eixo" aria-hidden="true"></ol>
+        <div class="legenda-media"><span><i style="background:var(--cobalto)"></i>Mês normal</span><span><i style="background:var(--marca-texto);box-shadow:inset 0 0 0 1.5px var(--tinta)"></i>Período com falha conhecida (25/06/2013 a 10/01/2014)</span></div>
+      </div>
+      <ul class="checagens" aria-label="Checagens de qualidade">
+        <li><span>Divisão do tráfego (sample ratio mismatch)</span><span class="estado atencao">3.530 testes</span><small>Saem da análise principal, junto com o período com falha conhecida.</small></li>
+        <li><span>Mesma versão (id) repetida ou em dois testes</span><span class="estado ok">nenhuma</span></li>
+        <li><span>Impressões zero ou cliques acima das impressões</span><span class="estado ok">nenhum</span></li>
+        <li><span>Versões repetidas (mesmo título e imagem no mesmo teste)</span><span class="estado atencao">15.396</span><small>Para o visitante são a mesma versão. Não é erro da base: cada uma recebeu seu próprio sorteio, então ficam e entram no braço do seu tipo de título.</small></li>
+        <li><span>Usuário nos dois grupos</span><span class="estado nao">não dá para checar</span><small>A base só tem totais por versão, sem dado de pessoa.</small></li>
+      </ul>
+      <details class="ver-tabela">
+        <summary>Ver de onde saem os testes da análise</summary>
+        <div class="tabela-rolagem">
+          <table>
+            <caption class="so-leitor">Funil da amostra</caption>
+            <thead><tr><th scope="col"><span class="th-texto">Etapa</span></th><th scope="col" class="num"><span class="th-texto">Testes</span></th><th scope="col" class="num"><span class="th-texto">% da base</span></th></tr></thead>
+            <tbody id="funil"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="calculadora" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">3 · Tamanho de amostra</span>
+      <h2 id="s3">Quanto tráfego um teste precisa, e por quantos dias?</h2>
+      <p class="resposta">Com taxa de clique de 1,05%, ver 5% de diferença pede 608.220 visitantes por versão. O teste típico do Upworthy tinha 3.606.</p>
+      <p class="apoio">Testes com amostra suficiente sozinhos: 0. Por isso um teste só não decide uma regra de redação. Juntos, os testes dão à análise um poder de mais de 99% para ver 5%. Use a calculadora com os números do seu site.</p>
+    </div>
+    <div class="painel">
+      <form class="calc" id="calc" novalidate onsubmit="return false">
+        <div>
+          <div class="calc-campos">
+            <div class="campo"><label for="c-base">Taxa de conversão atual (%)</label><input type="number" id="c-base" inputmode="decimal" min="0.01" max="99" step="any" value="1.046677" aria-describedby="c-base-d"><span class="dica-campo" id="c-base-d">Em %: 1,05 = 1,05%. Começa com a taxa deste estudo.</span></div>
+            <div class="campo"><label for="c-efeito">Menor efeito que importa (%)</label><input type="number" id="c-efeito" inputmode="decimal" min="0.1" max="500" step="0.1" value="5" aria-describedby="c-efeito-d"><span class="dica-campo" id="c-efeito-d">Relativo: 5 = de 1,00% para 1,05%</span></div>
+            <div class="campo"><label for="c-dia">Visitantes por dia no teste</label><input type="number" id="c-dia" inputmode="numeric" min="1" step="1" value="10000"></div>
+            <div class="campo"><label for="c-versoes">Versões (com a original)</label><input type="number" id="c-versoes" inputmode="numeric" min="2" max="10" step="1" value="2"></div>
+            <div class="campo"><label for="c-conf">Confiança</label><select id="c-conf"><option value="1.6448536">90%</option><option value="1.9599640" selected>95%</option><option value="2.5758293">99%</option></select></div>
+            <div class="campo"><label for="c-poder">Poder</label><select id="c-poder"><option value="0.8416212" selected>80%</option><option value="1.2815516">90%</option></select></div>
+          </div>
+        </div>
+        <div class="calc-saida" aria-live="polite">
+          <p style="margin:0;font-size:var(--mini)">Visitantes por versão</p>
+          <output class="calc-grande" id="c-n" for="c-base c-efeito c-conf c-poder">608.220</output>
+          <dl class="calc-linhas">
+            <div><dt>Total no teste</dt><dd id="c-total">-</dd></div>
+            <div><dt>Duração</dt><dd id="c-dias">-</dd></div>
+            <div><dt>Taxa que a versão nova precisa atingir</dt><dd id="c-alvo">-</dd></div>
+          </dl>
+          <p class="calc-erro" id="c-erro" hidden></p>
+          <p class="calc-nota">Arredonde a duração para semanas inteiras: o comportamento muda entre dias úteis e fim de semana. Mesma fórmula do analise.py (aproximação normal, teste dos dois lados).</p>
+          <button type="button" class="botao botao-claro" id="c-exemplo">Usar os números deste estudo</button>
+        </div>
+      </form>
+      <div class="comparar-amostra" aria-label="Amostra necessária comparada à de um teste típico">
+        <div class="barra"><span class="barra-nome">Necessário por versão para ver 5%</span><span class="barra-trilho"><span class="barra-cheia" style="background:var(--tinta)"></span></span><span class="barra-valor">608.220</span></div>
+        <div class="barra"><span class="barra-nome">Teste típico (mediana do menor braço)</span><span class="barra-trilho"><span class="barra-cheia" id="barra-tipico"></span></span><span class="barra-valor">3.606</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="resultado" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">4 · Resultado</span>
+      <h2 id="s4">A pergunta ganha ou perde cliques?</h2>
+      <p class="resposta">Perde: −10,7%, com intervalo de −11,3% a −10,0%. O intervalo diz mais que o p-valor (menor que 0,001): mostra o tamanho da perda, não só que ela existe.</p>
+      <p class="apoio">Sem tirar os testes com problema, o efeito fica em −11,0%: a limpeza muda pouco aqui, mas era a única forma de saber. Nos segmentos, todos ficam abaixo de zero, de −13,2% a −8,5%, mesmo depois da correção de Holm para 5 comparações.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo">
+        <p class="painel-titulo" style="margin:0">Efeito do título em pergunta na taxa de clique<span>Ponto: estimativa. Barra: IC 95%. Faixa cinza: −5% a +5%.</span></p>
+        <fieldset class="alternar so-com-js">
+          <legend>Quais testes entram</legend>
+          <button type="button" class="chip" aria-pressed="true" data-base="limpos">Testes limpos</button>
+          <button type="button" class="chip" aria-pressed="false" data-base="todos">Todos os testes</button>
+        </fieldset>
+      </div>
+      <img class="reserva-img" src="graficos/resultado_ic.png" alt="Gráfico de intervalos: o efeito do título em pergunta fica entre −11,3% e −10,0% na análise principal, e abaixo de zero em todos os segmentos.">
+      <div class="so-com-js">
+        <ul class="forest" id="forest"></ul>
+        <div class="forest-eixo" id="forest-eixo" aria-hidden="true"></div>
+      </div>
+      <details class="ver-tabela">
+        <summary>Ver a tabela dos segmentos</summary>
+        <div class="tabela-rolagem">
+          <table id="tabela-seg">
+            <caption class="so-leitor">Efeito por segmento, com p-valor corrigido por Holm</caption>
+            <thead><tr>
+              <th scope="col"><button type="button" data-col="nome">Segmento <span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num"><button type="button" data-col="testes">Testes <span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num"><button type="button" data-col="lift">Efeito <span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num"><span class="th-texto">IC 95%</span></th>
+              <th scope="col" class="num"><button type="button" data-col="holm">p (Holm) <span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="decisao-final" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">5 · Decisão</span>
+      <h2 id="s5">O que eu faria com isso</h2>
+      <p class="resposta">Não lançar a pergunta como regra. Adotada, ela custaria cerca de 1.139 cliques a cada 1 milhão de impressões.</p>
+    </div>
+    <div class="painel texto-longo">
+      <ol class="lista-recomendacao">
+        <li><span><strong>Não virar regra.</strong> O intervalo inteiro fica abaixo de zero, em todos os anos e nos dois tipos de teste. Pela regra combinada antes, a saída é "não lançar".</span></li>
+        <li><span><strong>Não proibir a pergunta.</strong> É uma média: há testes em que a pergunta venceu. O dado diz que, como padrão, ela perde; um título específico ainda pode ser testado.</span></li>
+        <li><span><strong>Checar a divisão do tráfego em todo teste, antes do resultado.</strong> Aqui, 15,5% dos testes tinham o sorteio quebrado. Uma checagem automática teria avisado a equipe em junho de 2013, não meses depois.</span></li>
+        <li><span><strong>Parar de decidir regras com um teste só.</strong> Com 3.606 visitantes por versão, um teste não vê diferenças de 5%. Para regras de redação, juntar testes parecidos, como foi feito aqui.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s6">
+    <div class="secao-cabeca">
+      <span class="num">6 · Como foi feito</span>
+      <h2 id="s6">Fonte, cuidados e limites</h2>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd><a href="https://osf.io/jd64p/">Upworthy Research Archive</a> (Matias e outros, 2021, <a href="https://doi.org/10.1038/s41597-021-00934-7">Scientific Data</a>), conjunto confirmatório: 105.551 versões de 22.743 testes A/B de títulos, de 2013-01-24 a 2015-04-30.</dd></div>
+        <div><dt>Licença</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, conferida na página do projeto no OSF.</dd></div>
+        <div><dt>Ferramentas</dt><dd>SQL (SQLite) com CTE e funções de janela para a tabela do teste e as checagens; Python com scipy e statsmodels para a estatística; matplotlib para as imagens; este painel é gerado pelo analise.py.</dd></div>
+        <div><dt>Limites</dt><dd>A base tem só totais por versão: não dá para checar usuário nos dois grupos nem separar por aparelho. Os títulos em pergunta foram escritos por editores, então o efeito é o de "perguntas como a equipe escrevia", não de qualquer pergunta. Os dados são de 2013 a 2015, de um site de notícias; outro público pode reagir diferente.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/teste-ab-decisao">Ver o código no GitHub</a>
+        <a class="botao" href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/main/PLANO-DO-TESTE.md">Ler o plano do teste</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Luan Carvalho · análise de dados. Dados: Upworthy Research Archive, CC BY 4.0. Análise de dados históricos, sem relação com a Upworthy.</p>
+    <p><a href="https://carvalhoo3.github.io/">Voltar ao portfólio</a></p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" role="tooltip" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">{"n": {"base": {"versoes": 105551, "testes": 22743, "versoes_pergunta": 7993, "pct_versoes_pergunta": 7.572642608786274, "inicio": "2013-01-24", "fim": "2015-04-30"}, "checagens": {"versoes_na_base": 105551, "testes_na_base": 22743, "id_de_versao_repetido": 0, "versao_repetida_mesmo_titulo_e_imagem": 15396, "impressoes_zero": 0, "cliques_maior_que_impressoes": 0, "versao_sem_id_de_imagem": 131, "testes_com_uma_versao_so": 2, "testes_no_periodo_com_problema": 4907, "versoes_com_titulo_pergunta": 7993}, "divisao_trafego": {"testes_checados": 22741, "reprovados": 3530, "pct_reprovados": 15.52262433490172, "pct_reprovados_periodo_problema": 70.09174311926606, "pct_reprovados_fora_periodo": 0.5158107198923525, "testes_periodo_problema": 4905, "reprovados_periodo_problema": 3438, "reprovados_fora_periodo": 92, "pct_dos_reprovados_no_periodo": 97.39376770538243}, "funil": [{"ordem": 1, "etapa": "Testes na base", "testes": 22743, "pct_da_base": 100.0, "saem_nesta_etapa": null}, {"ordem": 2, "etapa": "Têm título em pergunta e título comum", "testes": 3222, "pct_da_base": 14.2, "saem_nesta_etapa": 19521.0}, {"ordem": 3, "etapa": "Fora do período com problema conhecido", "testes": 2571, "pct_da_base": 11.3, "saem_nesta_etapa": 651.0}, {"ordem": 4, "etapa": "E passam na divisão do tráfego (entram na análise)", "testes": 2557, "pct_da_base": 11.2, "saem_nesta_etapa": 14.0}], "resultado": {"testes": 2557, "impressoes_pergunta": 12419095, "impressoes_outras": 30572458, "cliques_pergunta": 121338, "cliques_outras": 319995, "taxa_pergunta_pct": 0.9770277141772408, "taxa_outras_pct": 1.0466773721628795, "lift_pct": -10.665996645816655, "lift_ic_baixo_pct": -11.288575298898106, "lift_ic_alto_pct": -10.03904872259238, "ep_log_rr": 0.0035681826253350273, "dif_por_mil": -1.1388350904430093, "dif_ic_baixo_por_mil": -1.2077919434626512, "dif_ic_alto_por_mil": -1.0698782374233675, "p_valor": 0.0, "qui_quadrado_cmh": 1001.2494527209527, "razao_chances_statsmodels": 0.8918624108731422}, "decisao": "não lançar", "motivo": "o intervalo de confiança inteiro está abaixo de zero: a pergunta perde cliques", "cliques_por_milhao": {"centro": -1138.8350904430094, "baixo": -1207.7919434626513, "alto": -1069.8782374233674}, "sensibilidade": {"testes": 3222, "impressoes_pergunta": 16181203, "impressoes_outras": 37754496, "cliques_pergunta": 178008, "cliques_outras": 443334, "taxa_pergunta_pct": 1.1000912602109991, "taxa_outras_pct": 1.1742548490118898, "lift_pct": -11.005322027897046, "lift_ic_baixo_pct": -11.521377764058327, "lift_ic_alto_pct": -10.486256372321401, "ep_log_rr": 0.0029671992676541894, "dif_por_mil": -1.3275464331350115, "dif_ic_baixo_por_mil": -1.392218019964265, "dif_ic_alto_por_mil": -1.2628748463057582, "p_valor": 0.0, "qui_quadrado_cmh": 1547.78314833703, "razao_chances_statsmodels": 0.8881516198492159}, "decisao_sensibilidade": "não lançar", "poder": {"taxa_base_pct": 1.0466773721628793, "menor_efeito_pct": 5.0, "alfa": 0.05, "poder": 0.8, "amostra_por_versao": 608220, "mediana_menor_braco": 3606.0, "testes_com_amostra": 0, "pct_testes_com_amostra": 0.0, "poder_analise_combinada_pct": 100.0}, "segmentos": [{"grupo": "Ano", "segmento": "2013", "testes": 384, "lift_pct": -8.505605104452451, "lift_ic_baixo_pct": -9.985077653020724, "lift_ic_alto_pct": -7.001816154059936, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Ano", "segmento": "2014", "testes": 1837, "lift_pct": -11.07273305128592, "lift_ic_baixo_pct": -11.790187757804759, "lift_ic_alto_pct": -10.349442925295914, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Ano", "segmento": "2015", "testes": 336, "lift_pct": -11.810591358026057, "lift_ic_baixo_pct": -14.10072398760387, "lift_ic_alto_pct": -9.459402248061831, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Tipo de teste", "segmento": "Só o título muda", "testes": 2369, "lift_pct": -10.425683664018893, "lift_ic_baixo_pct": -11.077999528951155, "lift_ic_alto_pct": -9.768582526764957, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Tipo de teste", "segmento": "Título e imagem mudam", "testes": 188, "lift_pct": -13.243887674119414, "lift_ic_baixo_pct": -15.306676020302213, "lift_ic_alto_pct": -11.13085810984289, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}]}, "t": {"decisao": "não lançar", "lift": "−10,7%", "lift_abs": "10,7", "ic_baixo": "−11,3%", "ic_alto": "−10,0%", "taxa_pergunta": "0,98%", "taxa_outras": "1,05%", "por_mil": "1,14", "por_milhao": "1.139", "por_milhao_a": "1.070", "por_milhao_b": "1.208", "testes_analise": "2.557", "impressoes_analise": "43,0", "testes_base": "22.743", "versoes_base": "105.551", "pct_versoes_pergunta": "7,6%", "srm_reprovados": "3.530", "srm_checados": "22.741", "srm_pct": "15,5%", "srm_periodo_pct": "70,1%", "srm_fora_pct": "0,5%", "srm_dos_reprovados_no_periodo": "97,4%", "repetidas": "15.396", "n_versao": "608.220", "taxa_base": "1,05%", "taxa_base_campo": "1.046677", "mediana_braco": "3.606", "testes_com_amostra": "0", "poder_combinado": "mais de 99%", "sens_lift": "−11,0%", "sens_ic_baixo": "−11,5%", "sens_ic_alto": "−10,5%", "sens_testes": "3.222", "p_valor": "menor que 0,001", "inicio": "2013-01-24", "fim": "2015-04-30", "segs_total": "5", "segs_abaixo": "5", "seg_min": "−13,2%", "seg_max": "−8,5%"}, "mes": [{"mes": "2013-01", "testes": 9, "reprovados": 1, "pct_reprovados": 11.1, "reprovados_acumulados": 1, "periodo_com_problema": 0}, {"mes": "2013-02", "testes": 121, "reprovados": 3, "pct_reprovados": 2.5, "reprovados_acumulados": 4, "periodo_com_problema": 0}, {"mes": "2013-03", "testes": 216, "reprovados": 10, "pct_reprovados": 4.6, "reprovados_acumulados": 14, "periodo_com_problema": 0}, {"mes": "2013-04", "testes": 399, "reprovados": 7, "pct_reprovados": 1.8, "reprovados_acumulados": 21, "periodo_com_problema": 0}, {"mes": "2013-05", "testes": 378, "reprovados": 9, "pct_reprovados": 2.4, "reprovados_acumulados": 30, "periodo_com_problema": 0}, {"mes": "2013-06", "testes": 695, "reprovados": 151, "pct_reprovados": 21.7, "reprovados_acumulados": 181, "periodo_com_problema": 1}, {"mes": "2013-07", "testes": 810, "reprovados": 495, "pct_reprovados": 61.1, "reprovados_acumulados": 676, "periodo_com_problema": 1}, {"mes": "2013-08", "testes": 838, "reprovados": 464, "pct_reprovados": 55.4, "reprovados_acumulados": 1140, "periodo_com_problema": 1}, {"mes": "2013-09", "testes": 835, "reprovados": 545, "pct_reprovados": 65.3, "reprovados_acumulados": 1685, "periodo_com_problema": 1}, {"mes": "2013-10", "testes": 694, "reprovados": 539, "pct_reprovados": 77.7, "reprovados_acumulados": 2224, "periodo_com_problema": 1}, {"mes": "2013-11", "testes": 685, "reprovados": 604, "pct_reprovados": 88.2, "reprovados_acumulados": 2828, "periodo_com_problema": 1}, {"mes": "2013-12", "testes": 683, "reprovados": 560, "pct_reprovados": 82.0, "reprovados_acumulados": 3388, "periodo_com_problema": 1}, {"mes": "2014-01", "testes": 674, "reprovados": 108, "pct_reprovados": 16.0, "reprovados_acumulados": 3496, "periodo_com_problema": 1}, {"mes": "2014-02", "testes": 787, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3497, "periodo_com_problema": 0}, {"mes": "2014-03", "testes": 767, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3498, "periodo_com_problema": 0}, {"mes": "2014-04", "testes": 832, "reprovados": 3, "pct_reprovados": 0.4, "reprovados_acumulados": 3501, "periodo_com_problema": 0}, {"mes": "2014-05", "testes": 807, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3502, "periodo_com_problema": 0}, {"mes": "2014-06", "testes": 1049, "reprovados": 4, "pct_reprovados": 0.4, "reprovados_acumulados": 3506, "periodo_com_problema": 0}, {"mes": "2014-07", "testes": 1143, "reprovados": 3, "pct_reprovados": 0.3, "reprovados_acumulados": 3509, "periodo_com_problema": 0}, {"mes": "2014-08", "testes": 1358, "reprovados": 5, "pct_reprovados": 0.4, "reprovados_acumulados": 3514, "periodo_com_problema": 0}, {"mes": "2014-09", "testes": 1669, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3515, "periodo_com_problema": 0}, {"mes": "2014-10", "testes": 1756, "reprovados": 4, "pct_reprovados": 0.2, "reprovados_acumulados": 3519, "periodo_com_problema": 0}, {"mes": "2014-11", "testes": 1269, "reprovados": 4, "pct_reprovados": 0.3, "reprovados_acumulados": 3523, "periodo_com_problema": 0}, {"mes": "2014-12", "testes": 1174, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3524, "periodo_com_problema": 0}, {"mes": "2015-01", "testes": 875, "reprovados": 2, "pct_reprovados": 0.2, "reprovados_acumulados": 3526, "periodo_com_problema": 0}, {"mes": "2015-02", "testes": 798, "reprovados": 2, "pct_reprovados": 0.3, "reprovados_acumulados": 3528, "periodo_com_problema": 0}, {"mes": "2015-03", "testes": 731, "reprovados": 0, "pct_reprovados": 0.0, "reprovados_acumulados": 3528, "periodo_com_problema": 0}, {"mes": "2015-04", "testes": 689, "reprovados": 2, "pct_reprovados": 0.3, "reprovados_acumulados": 3530, "periodo_com_problema": 0}]}</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var N = D.n;
+  var fmt = function (x, c) { return x.toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c }); };
+  var pct = function (x, c) { var s = fmt(x, c === undefined ? 1 : c) + "%"; return s.replace("-", "−"); };
+  var reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* dica flutuante */
+  var dica = document.getElementById("dica");
+  function mostrar(el, html) {
+    dica.innerHTML = html; dica.classList.add("visivel");
+    var r = el.getBoundingClientRect();
+    var x = Math.min(window.innerWidth - dica.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - dica.offsetWidth / 2));
+    var y = r.top - dica.offsetHeight - 8; if (y < 8) y = r.bottom + 8;
+    dica.style.transform = "translate(" + x + "px," + y + "px)";
+  }
+  function esconder() { dica.classList.remove("visivel"); }
+  function ligarDica(el, html) {
+    el.addEventListener("mouseenter", function () { mostrar(el, html); });
+    el.addEventListener("focus", function () { mostrar(el, html); });
+    el.addEventListener("mouseleave", esconder);
+    el.addEventListener("blur", esconder);
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconder(); });
+
+  /* régua de decisão */
+  (function () {
+    var r = N.resultado, el = document.getElementById("regua");
+    var min = -20, max = 10, pos = function (v) { return ((v - min) / (max - min) * 100) + "%"; };
+    var h = "";
+    h += '<span class="regua-faixa" style="left:' + pos(-5) + ';width:calc(' + pos(5) + ' - ' + pos(-5) + ')"></span>';
+    h += '<span class="regua-eixo"></span><span class="regua-zero" style="left:' + pos(0) + '"></span>';
+    h += '<span class="regua-ic" style="left:' + pos(r.lift_ic_baixo_pct) + ';width:calc(' + pos(r.lift_ic_alto_pct) + ' - ' + pos(r.lift_ic_baixo_pct) + ')"></span>';
+    h += '<span class="regua-ponto" style="left:' + pos(r.lift_pct) + '"></span>';
+    h += '<span class="regua-rotulo cima" style="left:' + pos(r.lift_pct) + '"><strong>' + pct(r.lift_pct) + '</strong> pergunta</span>';
+    h += '<span class="regua-rotulo cima" style="left:' + pos(0) + '">0</span>';
+    [-20, -15, -10, -5, 5, 10].forEach(function (v) { h += '<span class="regua-rotulo baixo" style="left:' + pos(v) + '">' + (v > 0 ? "+" : "") + pct(v, 0) + '</span>'; });
+    el.innerHTML = h;
+    document.querySelectorAll("#saidas li").forEach(function (li) {
+      if (li.getAttribute("data-saida") === N.decisao) li.classList.add("escolhida");
+    });
+  })();
+
+  /* divisão do tráfego por mês */
+  (function () {
+    var box = document.getElementById("meses"), eixo = document.getElementById("meses-eixo");
+    var maxv = Math.max.apply(null, D.mes.map(function (m) { return m.pct_reprovados; }));
+    var nomes = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+    D.mes.forEach(function (m) {
+      var ano = m.mes.slice(0, 4), mm = +m.mes.slice(5, 7);
+      var c = document.createElement("div");
+      c.className = "coluna"; c.tabIndex = 0; c.setAttribute("role", "listitem");
+      var rot = nomes[mm - 1] + "/" + ano + ": " + pct(m.pct_reprovados) + " reprovados (" + fmt(m.reprovados, 0) + " de " + fmt(m.testes, 0) + " testes)";
+      c.setAttribute("aria-label", rot);
+      var f = document.createElement("span");
+      f.className = "coluna-cheia" + (m.periodo_com_problema ? " marcada" : "");
+      f.style.transform = "scaleY(" + Math.max(0.004, m.pct_reprovados / maxv) + ")";
+      c.appendChild(f); box.appendChild(c);
+      ligarDica(c, "<b>" + nomes[mm - 1] + "/" + ano + "</b>" + pct(m.pct_reprovados) + " dos testes reprovados<br>" + fmt(m.reprovados, 0) + " de " + fmt(m.testes, 0) + " testes" + (m.periodo_com_problema ? "<br>Período com falha conhecida" : ""));
+      var li = document.createElement("li");
+      li.textContent = (mm === 1 || m === D.mes[0]) ? nomes[mm - 1] + "\n" + ano : "";
+      eixo.appendChild(li);
+    });
+    var tb = document.getElementById("funil");
+    N.funil.forEach(function (f) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + f.etapa + "</td><td class='num'>" + fmt(f.testes, 0) + "</td><td class='num'>" + pct(f.pct_da_base) + "</td>";
+      tb.appendChild(tr);
+    });
+  })();
+
+  /* calculadora */
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var campos = ["c-base", "c-efeito", "c-dia", "c-versoes", "c-conf", "c-poder"].map($);
+    function calcular() {
+      var base = parseFloat($("c-base").value) / 100, ef = parseFloat($("c-efeito").value) / 100;
+      var dia = parseFloat($("c-dia").value), v = parseInt($("c-versoes").value, 10);
+      var za = parseFloat($("c-conf").value), zb = parseFloat($("c-poder").value);
+      var erro = "";
+      campos.forEach(function (c) { c.removeAttribute("aria-invalid"); });
+      if (!(base > 0 && base < 1)) { erro = "A taxa atual precisa ficar entre 0,01% e 99%."; $("c-base").setAttribute("aria-invalid", "true"); }
+      else if (!(ef > 0) || base * (1 + ef) >= 1) { erro = "O efeito precisa ser maior que zero e a taxa nova menor que 100%."; $("c-efeito").setAttribute("aria-invalid", "true"); }
+      else if (!(dia >= 1)) { erro = "Informe pelo menos 1 visitante por dia."; $("c-dia").setAttribute("aria-invalid", "true"); }
+      else if (!(v >= 2 && v <= 10)) { erro = "Use de 2 a 10 versões."; $("c-versoes").setAttribute("aria-invalid", "true"); }
+      $("c-erro").hidden = !erro; $("c-erro").textContent = erro;
+      if (erro) { $("c-n").textContent = "-"; $("c-total").textContent = "-"; $("c-dias").textContent = "-"; $("c-alvo").textContent = "-"; return; }
+      var p2 = base * (1 + ef);
+      var h = Math.abs(2 * Math.asin(Math.sqrt(p2)) - 2 * Math.asin(Math.sqrt(base)));
+      var n = Math.ceil(2 * Math.pow((za + zb) / h, 2));
+      var total = n * v, dias = Math.ceil(total / dia);
+      $("c-n").textContent = fmt(n, 0);
+      $("c-total").textContent = fmt(total, 0);
+      $("c-dias").textContent = fmt(dias, 0) + (dias === 1 ? " dia" : " dias") + (dias >= 7 ? " (" + fmt(Math.ceil(dias / 7), 0) + " sem.)" : "");
+      $("c-alvo").textContent = pct(p2 * 100, 2);
+    }
+    campos.forEach(function (c) { c.addEventListener("input", calcular); c.addEventListener("change", calcular); });
+    $("c-exemplo").addEventListener("click", function () {
+      $("c-base").value = D.t.taxa_base_campo;
+      $("c-efeito").value = "5"; $("c-versoes").value = "2"; $("c-conf").value = "1.9599640"; $("c-poder").value = "0.8416212";
+      calcular();
+    });
+    calcular();
+    var tip = document.getElementById("barra-tipico");
+    tip.style.transform = "scaleX(" + (N.poder.mediana_menor_braco / N.poder.amostra_por_versao) + ")";
+  })();
+
+  /* intervalos de confiança: principal, sensibilidade e segmentos */
+  (function () {
+    var lista = document.getElementById("forest"), eixo = document.getElementById("forest-eixo");
+    var min = -20, max = 10, pos = function (v) { return ((v - min) / (max - min) * 100) + "%"; };
+    [-20, -15, -10, -5, 0, 5, 10].forEach(function (v) { eixo.innerHTML += '<span style="left:' + pos(v) + '">' + (v > 0 ? "+" : "") + pct(v, 0) + "</span>"; });
+    function linha(nome, s, principal) {
+      var li = document.createElement("li"); li.tabIndex = 0;
+      if (principal) li.className = "principal";
+      var rot = nome + ": " + pct(s.lift_pct) + ", IC 95% de " + pct(s.lift_ic_baixo_pct) + " a " + pct(s.lift_ic_alto_pct) + ", " + fmt(s.testes, 0) + " testes";
+      li.setAttribute("aria-label", rot);
+      li.innerHTML = '<span class="f-nome">' + (principal ? "<b>" + nome + "</b>" : nome) + '</span><span class="f-trilho"><span class="f-faixa" style="left:' + pos(-5) + ';width:calc(' + pos(5) + ' - ' + pos(-5) + ')"></span><span class="f-zero" style="left:' + pos(0) + '"></span><span class="f-ic" style="left:' + pos(s.lift_ic_baixo_pct) + ';width:calc(' + pos(s.lift_ic_alto_pct) + ' - ' + pos(s.lift_ic_baixo_pct) + ')"></span><span class="f-ponto" style="left:' + pos(s.lift_pct) + '"></span></span><span class="f-valor">' + pct(s.lift_pct) + "</span>";
+      ligarDica(li, "<b>" + nome + "</b>Efeito " + pct(s.lift_pct) + "<br>IC 95%: " + pct(s.lift_ic_baixo_pct) + " a " + pct(s.lift_ic_alto_pct) + "<br>" + fmt(s.testes, 0) + " testes" + (s.p_holm !== undefined ? "<br>p corrigido (Holm): " + (s.p_holm < 0.001 ? "&lt; 0,001" : fmt(s.p_holm, 3)) : ""));
+      return li;
+    }
+    function sep(txt) { var li = document.createElement("li"); li.className = "forest-sep"; li.textContent = txt; li.setAttribute("aria-hidden", "true"); return li; }
+    function desenhar(base) {
+      lista.innerHTML = "";
+      var r = base === "todos" ? N.sensibilidade : N.resultado;
+      lista.appendChild(linha(base === "todos" ? "Todos os testes" : "Testes limpos (principal)", r, true));
+      if (base === "todos") {
+        lista.appendChild(sep("Segmentos são calculados só nos testes limpos"));
+        lista.appendChild(linha("Testes limpos (principal)", N.resultado, false));
+        return;
+      }
+      var grupo = "";
+      N.segmentos.forEach(function (s) {
+        if (s.grupo !== grupo) { grupo = s.grupo; lista.appendChild(sep(grupo)); }
+        lista.appendChild(linha(s.segmento, s, false));
+      });
+    }
+    document.querySelectorAll("[data-base]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll("[data-base]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        desenhar(b.getAttribute("data-base"));
+      });
+    });
+    desenhar("limpos");
+
+    /* tabela ordenável */
+    var linhas = N.segmentos.map(function (s) { return { nome: s.grupo + ": " + s.segmento, testes: s.testes, lift: s.lift_pct, baixo: s.lift_ic_baixo_pct, alto: s.lift_ic_alto_pct, holm: s.p_holm }; });
+    var tb = document.querySelector("#tabela-seg tbody"), ordem = { col: null, asc: true };
+    function tabela() {
+      tb.innerHTML = linhas.map(function (l) {
+        return "<tr><td class='nome'>" + l.nome + "</td><td class='num'>" + fmt(l.testes, 0) + "</td><td class='num'>" + pct(l.lift) + "</td><td class='num'>" + pct(l.baixo) + " a " + pct(l.alto) + "</td><td class='num'>" + (l.holm < 0.001 ? "&lt; 0,001" : fmt(l.holm, 3)) + "</td></tr>";
+      }).join("");
+    }
+    document.querySelectorAll("#tabela-seg th button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var col = b.getAttribute("data-col");
+        ordem.asc = ordem.col === col ? !ordem.asc : true; ordem.col = col;
+        linhas.sort(function (x, y) { var a = x[col], c = y[col]; return (a < c ? -1 : a > c ? 1 : 0) * (ordem.asc ? 1 : -1); });
+        document.querySelectorAll("#tabela-seg th").forEach(function (th) { th.removeAttribute("aria-sort"); var s = th.querySelector(".seta"); if (s) s.textContent = ""; });
+        b.parentNode.setAttribute("aria-sort", ordem.asc ? "ascending" : "descending");
+        b.querySelector(".seta").textContent = ordem.asc ? "↑" : "↓";
+        tabela();
+      });
+    });
+    tabela();
+  })();
+})();
+</script>
+</body>
+</html>

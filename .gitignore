@@ -1,0 +1,8 @@
+# base bruta baixada do OSF e banco SQLite montado a partir dela (grandes)
+dados/
+.venv/
+__pycache__/
+linkedin.txt
+linkedin-imagem.png
+prints/
+.playwright-mcp/

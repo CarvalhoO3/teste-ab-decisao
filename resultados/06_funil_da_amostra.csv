@@ -1,0 +1,5 @@
+ordem,etapa,testes,pct_da_base,saem_nesta_etapa
+1,Testes na base,22743,100.0,
+2,Têm título em pergunta e título comum,3222,14.2,19521.0
+3,Fora do período com problema conhecido,2571,11.3,651.0
+4,E passam na divisão do tráfego (entram na análise),2557,11.2,14.0
