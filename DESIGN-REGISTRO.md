@@ -1,4 +1,9 @@
-# Registro de design (prévias e topo do painel, 10/12/2026)
+# Registro de design
+
+## Identidade própria (14/12/2026)
+O painel deixou a identidade comum do portfólio e ganhou uma própria, de memorando de decisão impresso: papel creme (#F3EEE3), tinta sépia (#1F1B16), títulos em Spectral (serifa), texto em Atkinson Hyperlegible, verde-petróleo (#0D6A64) para ação e coral (#EE9F7B) só no dado que decide. Os gráficos do `analise.py` e as prévias usam as mesmas cores. Contraste conferido: tinta sobre papel 14,8:1, grafite (#5A5246) sobre papel 6,7:1, branco sobre verde-petróleo 6,4:1, tinta sobre coral 8,1:1. As regras abaixo sobre movimento e acessibilidade continuam valendo; onde elas citam cobalto e amarelo, leia verde-petróleo e coral.
+
+## Prévias e topo do painel (10/12/2026)
 
 Pedido: prévias que param o scroll e mostram que o trabalho foi bem feito; topo do painel com cara de trabalho profissional. Números e estatística não mudaram (o `analise.py` foi rodado de novo e o `numeros.json` saiu idêntico).
 

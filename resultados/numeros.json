@@ -86,6 +86,20 @@
     "baixo": -1207.7919434626513,
     "alto": -1069.8782374233674
   },
+  "bootstrap": {
+    "reamostras": 4000,
+    "semente": 20261210,
+    "testes": 2557,
+    "lift_pct": -10.665996645816655,
+    "lift_ic_baixo_pct": -12.168140127131144,
+    "lift_ic_alto_pct": -9.116118736854235,
+    "pct_reamostras_abaixo_de_zero": 100.0
+  },
+  "por_teste": {
+    "testes": 2557,
+    "testes_pergunta_venceu": 920,
+    "pct_pergunta_venceu": 35.97966366836136
+  },
   "sensibilidade": {
     "testes": 3222,
     "impressoes_pergunta": 16181203,

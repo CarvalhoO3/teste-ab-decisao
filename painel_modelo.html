@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teste A/B do jeito certo: da pergunta à decisão | Luan Carvalho</title>
 <meta name="description" content="{{testes_analise}} testes A/B reais de títulos: plano antes de olhar, checagem de divisão do tráfego, tamanho de amostra, intervalo de confiança e a decisão. Calculadora de amostra e duração.">
-<meta name="theme-color" content="#ECEEE9">
+<meta name="theme-color" content="#F3EEE3">
 <link rel="canonical" href="https://carvalhoo3.github.io/teste-ab-decisao/painel.html">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="pt_BR">
@@ -21,28 +21,30 @@
 <meta name="twitter:title" content="Teste A/B do jeito certo: título em pergunta teve {{lift}} de cliques">
 <meta name="twitter:description" content="{{testes_analise}} testes A/B reais, checagem de divisão do tráfego, intervalo de confiança e calculadora de amostra. Decisão: {{decisao}}.">
 <meta name="twitter:image" content="https://carvalhoo3.github.io/teste-ab-decisao/og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%231F1B16'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23EE9F7B'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%231F1B16'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Spectral:wght@500;600;700;800&display=swap">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa.
-   Detalhe próprio deste painel: a régua de decisão (intervalo de confiança contra a regra fixada antes). */
+/* Identidade própria deste painel, no espírito de um memorando de decisão impresso:
+   papel creme, tinta sépia, títulos em serifa (Spectral), texto em Atkinson Hyperlegible,
+   verde-petróleo para ação e coral só no dado que decide.
+   Detalhe próprio: a régua de decisão (intervalo de confiança contra a regra fixada antes). */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
-  --marca-texto: #F2C230;
-  --abaixo: #7D8696;
+  --papel: #F3EEE3;
+  --papel-2: #E7DFCF;
+  --folha: #FBF8F1;
+  --tinta: #1F1B16;
+  --grafite: #5A5246;
+  --linha: rgba(31, 27, 22, 0.16);
+  --linha-forte: rgba(31, 27, 22, 0.32);
+  --cobalto: #0D6A64;
+  --cobalto-escuro: #08504B;
+  --marca-texto: #EE9F7B;
+  --abaixo: #8C8273;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte-titulo: "Spectral", Georgia, "Times New Roman", serif;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -71,7 +73,7 @@ td.num { font-variant-numeric: tabular-nums; }
 a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2, h3 { margin: 0; font-family: var(--fonte-titulo); line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
 .pular:focus { top: 1rem; color: var(--papel); }
@@ -100,8 +102,8 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 
 /* Topo */
 .topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
-.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.sobrelinha { margin: 0 0 1.1rem; padding-bottom: 0.6rem; border-bottom: 3px double var(--linha-forte); font-size: var(--pequeno); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--grafite); max-width: none; }
+.topo h1 { font-size: var(--display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.02; max-width: 20ch; margin-bottom: 1.1rem; }
 .lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
 .grifo {
   background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
@@ -200,7 +202,7 @@ button.barra { cursor: pointer; }
 .dica {
   position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
-  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(31, 27, 22, 0.22);
   opacity: 0; transition: opacity 120ms;
 }
 .dica.visivel { opacity: 1; }
@@ -283,7 +285,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .decisao .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 70ch; }
 .regua { position: relative; height: 6.5rem; margin: 1.25rem 0.75rem 0; }
 .regua-eixo { position: absolute; left: 0; right: 0; top: 3.2rem; border-top: 1px solid var(--linha-forte); }
-.regua-faixa { position: absolute; top: 2.2rem; height: 2rem; background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); border-radius: 2px; }
+.regua-faixa { position: absolute; top: 2.2rem; height: 2rem; background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #D3C8B3 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); border-radius: 2px; }
 .regua-zero { position: absolute; top: 1.6rem; height: 3.2rem; border-left: 2px dashed var(--tinta); }
 .regua-ic { position: absolute; top: 2.95rem; height: 0.5rem; background: var(--cobalto); border-radius: 3px; }
 .regua-ponto { position: absolute; top: 2.65rem; width: 1.1rem; height: 1.1rem; margin-left: -0.55rem; border-radius: 50%; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); }
@@ -328,11 +330,11 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
 .calc-grande { display: block; font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; margin: 0.25rem 0 0.75rem; }
 .calc-grande small { font-size: 0.45em; font-weight: 550; letter-spacing: 0; }
 .calc-linhas { display: grid; gap: 0.4rem; margin: 0; }
-.calc-linhas div { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.4rem; border-top: 1px solid rgba(236, 238, 233, 0.2); font-size: var(--pequeno); }
-.calc-linhas dt { color: #C9CED6; }
+.calc-linhas div { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.4rem; border-top: 1px solid rgba(243, 238, 227, 0.2); font-size: var(--pequeno); }
+.calc-linhas dt { color: #D6CDBC; }
 .calc-linhas dd { margin: 0; font-weight: 700; text-align: right; }
 .calc-erro { margin: 0.75rem 0 0; color: var(--marca-texto); font-size: var(--mini); }
-.calc-nota { font-size: var(--mini); color: #C9CED6; margin: 0.9rem 0 0; }
+.calc-nota { font-size: var(--mini); color: #D6CDBC; margin: 0.9rem 0 0; }
 .botao-claro { border-color: var(--papel); color: var(--papel); min-height: 44px; margin-top: 0.9rem; }
 .botao-claro:hover { background: var(--papel); color: var(--tinta); }
 .comparar-amostra { display: grid; gap: 0.6rem; margin: 1.5rem 0 0; }
@@ -361,15 +363,15 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
 /* Topo: lide e ações lado a lado no computador */
 .topo-grade { display: grid; gap: 1.5rem; }
 .acoes-topo { margin-top: 0; }
-.botao-principal { box-shadow: 0 1px 2px rgba(24, 32, 45, 0.18), 0 6px 16px -6px rgba(43, 69, 216, 0.55); }
+.botao-principal { box-shadow: 0 1px 2px rgba(31, 27, 22, 0.18), 0 6px 16px -6px rgba(13, 106, 100, 0.5); }
 
 /* Veredito ao lado do título da régua */
-.decisao { position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(24, 32, 45, 0.06), 0 18px 40px -24px rgba(24, 32, 45, 0.35); }
+.decisao { position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(31, 27, 22, 0.06), 0 18px 40px -24px rgba(31, 27, 22, 0.35); }
 .decisao-cabeca { display: grid; gap: 1rem 2.5rem; }
 @media (min-width: 52rem) { .decisao-cabeca { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
 .veredito { order: -1; display: grid; justify-items: start; gap: 0.4rem; margin: 0; max-width: none; }
 @media (min-width: 52rem) { .veredito { order: 0; justify-items: end; text-align: right; } }
-.veredito-num { font-size: clamp(3rem, 2rem + 4vw, 5.25rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.88; }
+.veredito-num { font-family: var(--fonte-titulo); font-size: clamp(3rem, 2rem + 4vw, 5.25rem); font-weight: 800; letter-spacing: -0.02em; line-height: 0.9; }
 .veredito-rotulo { font-size: var(--mini); color: var(--grafite); }
 .carimbo { display: inline-block; padding: 0.3rem 0.7rem; border-radius: 3px; background: var(--marca-texto); color: var(--tinta); font-size: var(--pequeno); font-weight: 750; }
 
@@ -404,13 +406,13 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
 .processo a:hover .p-num { transform: translateY(-2px); }
 
 /* Calculadora: o número corre até o valor novo e o que mudou acende */
-@keyframes acende { from { background-color: rgba(242, 194, 48, 0.4); } to { background-color: rgba(242, 194, 48, 0); } }
+@keyframes acende { from { background-color: rgba(238, 159, 123, 0.4); } to { background-color: rgba(238, 159, 123, 0); } }
 .calc-linhas dd { padding: 0 0.3rem; margin-right: -0.3rem; border-radius: 3px; }
 .calc-linhas dd.mudou { animation: acende 900ms var(--saida); }
 .semanas { display: flex; flex-wrap: wrap; gap: 3px; margin: 0.9rem 0 0; }
-.semanas i { width: 1rem; height: 0.55rem; border-radius: 2px; background: rgba(236, 238, 233, 0.18); transition: background-color 240ms var(--saida); }
+.semanas i { width: 1rem; height: 0.55rem; border-radius: 2px; background: rgba(243, 238, 227, 0.18); transition: background-color 240ms var(--saida); }
 .semanas i.cheia { background: var(--marca-texto); }
-.semanas-rotulo { margin: 0.35rem 0 0; font-size: 0.75rem; color: #C9CED6; }
+.semanas-rotulo { margin: 0.35rem 0 0; font-size: 0.75rem; color: #D6CDBC; }
 input[type="number"], select { transition: border-color var(--rapido) var(--saida), box-shadow var(--rapido) var(--saida); }
 input[type="number"]:focus-visible, select:focus-visible { border-color: var(--cobalto); }
 .botao-claro[data-feito] { background: var(--papel); color: var(--tinta); }
@@ -434,7 +436,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#EE9F7B"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· portfólio</small></span>
   </a>
   <nav aria-label="Seções do painel">
@@ -450,7 +452,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
-    <p class="sobrelinha">Teste A/B do jeito certo · {{testes_analise}} testes reais de títulos do Upworthy, 2013 a 2015</p>
+    <p class="sobrelinha">Memorando de decisão · {{testes_analise}} testes A/B reais de títulos do Upworthy, 2013 a 2015</p>
     <h1 id="titulo">Título em forma de pergunta trouxe menos cliques</h1>
     <div class="topo-grade">
       <p class="lide">Escrevi a hipótese e a regra de decisão antes de abrir os dados. Nos testes que passaram nas checagens de qualidade, o título em pergunta teve <span class="grifo"><strong>{{lift}} de cliques</strong></span> em relação aos outros títulos do mesmo teste. Decisão: <strong>{{decisao}}</strong> a pergunta como regra de redação.</p>
@@ -464,7 +466,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       <div class="decisao-cabeca">
         <div>
           <h2 id="decisao-titulo">A régua de decisão</h2>
-          <p class="apoio">A barra azul é o intervalo de confiança de 95% do efeito ({{ic_baixo}} a {{ic_alto}}). A faixa listrada é a zona de "efeito pequeno demais" (−5% a +5%), fixada no plano. O intervalo ficou inteiro abaixo de zero.</p>
+          <p class="apoio">A barra verde é o intervalo de confiança de 95% do efeito ({{ic_baixo}} a {{ic_alto}}). A faixa listrada é a zona de "efeito pequeno demais" (−5% a +5%), fixada no plano. O intervalo ficou inteiro abaixo de zero.</p>
         </div>
         <p class="veredito"><span class="veredito-num">{{lift}}</span><span class="veredito-rotulo">de cliques · IC 95% {{ic_baixo}} a {{ic_alto}}</span><span class="carimbo">Decisão: {{decisao}}</span></p>
       </div>
@@ -498,7 +500,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       <span class="num">1 · Antes de olhar</span>
       <h2 id="s1">O que foi combinado antes de abrir os dados?</h2>
       <p class="resposta">Uma hipótese, uma métrica e uma regra de decisão com três saídas possíveis. Nada disso mudou depois.</p>
-      <p class="apoio">Escolher a métrica depois de ver o resultado é a forma mais comum de achar um "vencedor" que não existe. O plano completo está em <a href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/main/PLANO-DO-TESTE.md">PLANO-DO-TESTE.md</a>.</p>
+      <p class="apoio">Escolher a métrica depois de ver o resultado é a forma mais comum de achar um "vencedor" que não existe. O plano completo está em <a href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/master/PLANO-DO-TESTE.md">PLANO-DO-TESTE.md</a>.</p>
     </div>
     <div class="painel">
       <dl class="plano">
@@ -520,7 +522,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       <p class="apoio">Num teste justo, cada versão recebe um número parecido de visitantes. Quando não recebe (sample ratio mismatch), o sorteio quebrou e o resultado não vale. Entre junho de 2013 e janeiro de 2014, {{srm_periodo_pct}} dos testes reprovaram; fora desse período, {{srm_fora_pct}}. Os autores da base confirmam a falha nesse período.</p>
     </div>
     <div class="painel">
-      <p class="painel-titulo">% dos testes reprovados na divisão do tráfego, por mês de início<span>Qui-quadrado por teste, reprovado se p &lt; 0,001. Em amarelo, o período com falha conhecida.</span></p>
+      <p class="painel-titulo">% dos testes reprovados na divisão do tráfego, por mês de início<span>Qui-quadrado por teste, reprovado se p &lt; 0,001. Em coral, o período com falha conhecida.</span></p>
       <img class="reserva-img" src="graficos/divisao_por_mes.png" alt="Gráfico de colunas: a porcentagem de testes reprovados na divisão do tráfego fica perto de zero, exceto de junho de 2013 a janeiro de 2014, quando passa de 50%.">
       <div class="so-com-js">
         <div class="colunas" id="meses" role="list" aria-label="Testes reprovados por mês"></div>
@@ -531,7 +533,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
         <li><span>Divisão do tráfego (sample ratio mismatch)</span><span class="estado atencao">{{srm_reprovados}} testes</span><small>Saem da análise principal, junto com o período com falha conhecida.</small></li>
         <li><span>Mesma versão (id) repetida ou em dois testes</span><span class="estado ok">nenhuma</span></li>
         <li><span>Impressões zero ou cliques acima das impressões</span><span class="estado ok">nenhum</span></li>
-        <li><span>Versões repetidas (mesmo título e imagem no mesmo teste)</span><span class="estado atencao">{{repetidas}}</span><small>Para o visitante são a mesma versão. Não é erro da base: cada uma recebeu seu próprio sorteio, então ficam e entram no braço do seu tipo de título.</small></li>
+        <li><span>Versões repetidas (mesmo título e imagem no mesmo teste)</span><span class="estado atencao">{{repetidas}}</span><small>Para o visitante são a mesma versão. Cada uma recebeu seu próprio sorteio, então ficam e entram no braço do seu tipo de título.</small></li>
         <li><span>Usuário nos dois grupos</span><span class="estado nao">não dá para checar</span><small>A base só tem totais por versão, sem dado de pessoa.</small></li>
       </ul>
       <details class="ver-tabela">
@@ -593,12 +595,13 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
     <div class="secao-cabeca">
       <span class="num">4 · Resultado</span>
       <h2 id="s4">A pergunta ganha ou perde cliques?</h2>
-      <p class="resposta">Perde: {{lift}}, com intervalo de {{ic_baixo}} a {{ic_alto}}. O intervalo diz mais que o p-valor ({{p_valor}}): mostra o tamanho da perda, não só que ela existe.</p>
+      <p class="resposta">Perde: {{lift}}, com intervalo de {{ic_baixo}} a {{ic_alto}}. O p-valor ({{p_valor}}) diz que a perda existe; o intervalo diz de quanto ela é.</p>
+      <p class="apoio">Conferi o intervalo de outro jeito, sorteando testes inteiros ({{boot_reamostras}} reamostras): {{boot_ic_baixo}} a {{boot_ic_alto}}. Fica mais largo porque os testes diferem entre si, e continua inteiro abaixo de zero.</p>
       <p class="apoio">Sem tirar os testes com problema, o efeito fica em {{sens_lift}}: a limpeza muda pouco aqui, mas era a única forma de saber. Nos segmentos, todos ficam abaixo de zero, de {{seg_min}} a {{seg_max}}, mesmo depois da correção de Holm para 5 comparações.</p>
     </div>
     <div class="painel">
       <div class="painel-topo">
-        <p class="painel-titulo" style="margin:0">Efeito do título em pergunta na taxa de clique<span>Ponto: estimativa. Barra: IC 95%. Faixa cinza: −5% a +5%.</span></p>
+        <p class="painel-titulo" style="margin:0">Efeito do título em pergunta na taxa de clique<span>Ponto: estimativa. Barra: IC 95%. Faixa clara: −5% a +5%.</span></p>
         <fieldset class="alternar so-com-js">
           <legend>Quais testes entram</legend>
           <button type="button" class="chip" aria-pressed="true" data-base="limpos">Testes limpos</button>
@@ -632,13 +635,13 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
   <section class="secao" id="decisao-final" aria-labelledby="s5">
     <div class="secao-cabeca">
       <span class="num">5 · Decisão</span>
-      <h2 id="s5">O que eu faria com isso</h2>
+      <h2 id="s5">Recomendação para a redação</h2>
       <p class="resposta">Não lançar a pergunta como regra. Adotada, ela custaria cerca de {{por_milhao}} cliques a cada 1 milhão de impressões.</p>
     </div>
     <div class="painel texto-longo">
       <ol class="lista-recomendacao">
         <li><span><strong>Não virar regra.</strong> O intervalo inteiro fica abaixo de zero, em todos os anos e nos dois tipos de teste. Pela regra combinada antes, a saída é "não lançar".</span></li>
-        <li><span><strong>Não proibir a pergunta.</strong> É uma média: há testes em que a pergunta venceu. O dado diz que, como padrão, ela perde; um título específico ainda pode ser testado.</span></li>
+        <li><span><strong>Não proibir a pergunta.</strong> É uma média: a pergunta teve taxa de clique maior em {{pergunta_venceu}} dos {{testes_analise}} testes ({{pergunta_venceu_pct}}). Como padrão ela perde; um título específico ainda pode ser testado.</span></li>
         <li><span><strong>Checar a divisão do tráfego em todo teste, antes do resultado.</strong> Aqui, {{srm_pct}} dos testes tinham o sorteio quebrado. Uma checagem automática teria avisado a equipe em junho de 2013, não meses depois.</span></li>
         <li><span><strong>Parar de decidir regras com um teste só.</strong> Com {{mediana_braco}} visitantes por versão, um teste não vê diferenças de 5%. Para regras de redação, juntar testes parecidos, como foi feito aqui.</span></li>
       </ol>
@@ -655,11 +658,11 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
         <div><dt>Fonte</dt><dd><a href="https://osf.io/jd64p/">Upworthy Research Archive</a> (Matias e outros, 2021, <a href="https://doi.org/10.1038/s41597-021-00934-7">Scientific Data</a>), conjunto confirmatório: {{versoes_base}} versões de {{testes_base}} testes A/B de títulos, de {{inicio}} a {{fim}}.</dd></div>
         <div><dt>Licença</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, conferida na página do projeto no OSF.</dd></div>
         <div><dt>Ferramentas</dt><dd>SQL (SQLite) com CTE e funções de janela para a tabela do teste e as checagens; Python com scipy e statsmodels para a estatística; matplotlib para as imagens; este painel é gerado pelo analise.py.</dd></div>
-        <div><dt>Limites</dt><dd>A base tem só totais por versão: não dá para checar usuário nos dois grupos nem separar por aparelho. Os títulos em pergunta foram escritos por editores, então o efeito é o de "perguntas como a equipe escrevia", não de qualquer pergunta. Os dados são de 2013 a 2015, de um site de notícias; outro público pode reagir diferente.</dd></div>
+        <div><dt>Limites</dt><dd>A base tem só totais por versão: não dá para checar usuário nos dois grupos nem separar por aparelho. Os títulos em pergunta foram escritos por editores, então o efeito medido vale para "perguntas como a equipe escrevia" e pode mudar com outro estilo de pergunta. Os dados são de 2013 a 2015, de um site de notícias; outro público pode reagir diferente.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/teste-ab-decisao">Ver o código no GitHub</a>
-        <a class="botao" href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/main/PLANO-DO-TESTE.md">Ler o plano do teste</a>
+        <a class="botao" href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/master/PLANO-DO-TESTE.md">Ler o plano do teste</a>
       </div>
     </div>
   </section>
@@ -871,6 +874,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       lista.innerHTML = "";
       var r = base === "todos" ? N.sensibilidade : N.resultado;
       lista.appendChild(linha(base === "todos" ? "Todos os testes" : "Testes limpos (principal)", r, true));
+      if (base !== "todos") lista.appendChild(linha("Mesmos testes, bootstrap por teste", N.bootstrap, false));
       if (base === "todos") {
         lista.appendChild(sep("Segmentos são calculados só nos testes limpos"));
         lista.appendChild(linha("Testes limpos (principal)", N.resultado, false));

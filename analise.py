@@ -33,6 +33,8 @@ PODER = 0.80                # poder desejado
 MENOR_EFEITO = 0.05         # 5% relativos: menor efeito que interessa
 LIMIAR_DIVISAO = 0.001      # p-valor abaixo disso = divisão do tráfego reprovada
 FAIXA_SEM_EFEITO = 0.05     # intervalo inteiro entre -5% e +5% = efeito pequeno demais
+REAMOSTRAS = 4000           # bootstrap por teste (conferência do intervalo, fora do plano)
+SEMENTE = 20261210          # semente fixa: o bootstrap dá o mesmo número a cada execução
 
 PASTA = Path(__file__).resolve().parent
 DADOS = PASTA / "dados"
@@ -138,6 +140,39 @@ def mantel_haenszel(t):
     }
 
 
+def bootstrap_por_teste(t, reamostras=REAMOSTRAS, semente=SEMENTE):
+    """Intervalo do efeito reamostrando testes inteiros (bootstrap percentil).
+
+    O intervalo de Mantel-Haenszel trata cada impressão como independente e supõe um efeito
+    igual em todos os testes. Sorteando testes com reposição, a variação entre testes entra
+    na conta. Cada reamostra é um vetor de pesos (quantas vezes cada teste saiu), então a
+    razão de Mantel-Haenszel fica R = soma(peso * a*n0/N) / soma(peso * c*n1/N).
+    """
+    a = t["cliques_pergunta"].to_numpy(float)
+    n1 = t["impressoes_pergunta"].to_numpy(float)
+    c = t["cliques_outras"].to_numpy(float)
+    n0 = t["impressoes_outras"].to_numpy(float)
+    N = n1 + n0
+    r_i, s_i = a * n0 / N, c * n1 / N
+    rng = np.random.default_rng(semente)
+    k = len(t)
+    razoes = []
+    for _ in range(reamostras // 500):
+        pesos = rng.multinomial(k, np.full(k, 1 / k), size=500)
+        razoes.append((pesos @ r_i) / (pesos @ s_i))
+    lift = 100 * (np.concatenate(razoes) - 1)
+    baixo, alto = np.percentile(lift, [100 * ALFA / 2, 100 * (1 - ALFA / 2)])
+    return {
+        "reamostras": int(len(lift)),
+        "semente": semente,
+        "testes": int(k),
+        "lift_pct": 100 * (r_i.sum() / s_i.sum() - 1),
+        "lift_ic_baixo_pct": float(baixo),
+        "lift_ic_alto_pct": float(alto),
+        "pct_reamostras_abaixo_de_zero": float(100 * np.mean(lift < 0)),
+    }
+
+
 def decidir(r):
     baixo, alto = r["lift_ic_baixo_pct"], r["lift_ic_alto_pct"]
     lim = 100 * FAIXA_SEM_EFEITO
@@ -172,7 +207,8 @@ def br(x, casas=1):
 
 
 # ---------------------------------------------------------------- textos e gráficos
-TINTA, GRAFITE, COBALTO, AMARELO, PAPEL, CINZA = "#18202D", "#475163", "#2B45D8", "#F2C230", "#F7F8F5", "#7D8696"
+# identidade deste projeto (a mesma do painel): papel creme, tinta sépia, verde-petróleo e coral
+TINTA, GRAFITE, COBALTO, CORAL, PAPEL, CINZA = "#1F1B16", "#5A5246", "#0D6A64", "#EE9F7B", "#FBF8F1", "#8C8273"
 
 
 def pct(x, casas=1, sinal=False):
@@ -228,6 +264,11 @@ def textos(n):
                                if g["lift_ic_alto_pct"] < 0 and g["significativo_apos_holm"])),
         "seg_min": pct(min(g["lift_pct"] for g in n["segmentos"])),
         "seg_max": pct(max(g["lift_pct"] for g in n["segmentos"])),
+        "boot_ic_baixo": pct(n["bootstrap"]["lift_ic_baixo_pct"]),
+        "boot_ic_alto": pct(n["bootstrap"]["lift_ic_alto_pct"]),
+        "boot_reamostras": br(n["bootstrap"]["reamostras"], 0),
+        "pergunta_venceu": br(n["por_teste"]["testes_pergunta_venceu"], 0),
+        "pergunta_venceu_pct": br(n["por_teste"]["pct_pergunta_venceu"]) + "%",
     }
 
 
@@ -236,7 +277,7 @@ def estilo(ax):
         ax.spines[lado].set_visible(False)
     ax.spines["bottom"].set_color(GRAFITE)
     ax.tick_params(colors=GRAFITE, labelsize=9, length=0)
-    ax.grid(axis="x", color="#D5D9D2", linewidth=0.8)
+    ax.grid(axis="x", color="#E2D9C7", linewidth=0.8)
     ax.set_axisbelow(True)
 
 
@@ -249,14 +290,14 @@ def graficos(n, por_mes):
     linhas += [(f"{s['grupo']}: {s['segmento']}", s) for s in n["segmentos"]]
     fig, ax = plt.subplots(figsize=(9, 5.2))
     estilo(ax)
-    ax.axvspan(-5, 5, color="#E1E5DE", zorder=0)
+    ax.axvspan(-5, 5, color="#E7DFCF", zorder=0)
     ax.axvline(0, color=TINTA, linestyle="--", linewidth=1.2)
     for i, (nome, s) in enumerate(linhas):
         y = len(linhas) - 1 - i
         cor = COBALTO if i == 0 else GRAFITE
         ax.plot([s["lift_ic_baixo_pct"], s["lift_ic_alto_pct"]], [y, y], color=cor, linewidth=4,
                 solid_capstyle="round")
-        ax.plot(s["lift_pct"], y, "o", color=AMARELO if i == 0 else PAPEL, markeredgecolor=TINTA,
+        ax.plot(s["lift_pct"], y, "o", color=CORAL if i == 0 else PAPEL, markeredgecolor=TINTA,
                 markersize=9 if i == 0 else 6)
         ax.text(s["lift_ic_alto_pct"] + 0.6, y, pct(s["lift_pct"]), va="center", fontsize=9, color=TINTA)
     ax.set_yticks(range(len(linhas)))
@@ -276,9 +317,9 @@ def graficos(n, por_mes):
     fig, ax = plt.subplots(figsize=(9, 4.2))
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(colors=GRAFITE, labelsize=8, length=0)
-    ax.grid(axis="y", color="#D5D9D2", linewidth=0.8)
+    ax.grid(axis="y", color="#E2D9C7", linewidth=0.8)
     ax.set_axisbelow(True)
-    cores = [AMARELO if p else COBALTO for p in por_mes["periodo_com_problema"]]
+    cores = [CORAL if p else COBALTO for p in por_mes["periodo_com_problema"]]
     ax.bar(range(len(por_mes)), por_mes["pct_reprovados"], color=cores, edgecolor=TINTA, linewidth=0.4)
     ax.set_xticks(range(len(por_mes)))
     ax.set_xticklabels([m[5:] + ("\n" + m[:4] if m[5:] in ("01",) or i == 0 else "")
@@ -286,7 +327,7 @@ def graficos(n, por_mes):
     ax.set_ylabel("% dos testes reprovados", color=GRAFITE, fontsize=9)
     fig.suptitle(f"A checagem de divisão do tráfego achou sozinha o período com problema",
                  x=0.02, ha="left", fontsize=13, fontweight="bold", color=TINTA)
-    fig.text(0.02, 0.88, f"Em amarelo, os meses que os autores avisam ter randomização com falha: "
+    fig.text(0.02, 0.88, f"Em coral, os meses que os autores avisam ter randomização com falha: "
              f"{t['srm_periodo_pct']} dos testes reprovam, contra {t['srm_fora_pct']} fora dele",
              fontsize=9, color=GRAFITE)
     fig.tight_layout(rect=(0, 0, 1, 0.87))
@@ -322,6 +363,8 @@ def escrever_conclusoes(n):
 - Divisão do tráfego: {t['srm_reprovados']} de {t['srm_checados']} testes reprovaram ({t['srm_pct']}). No período com problema conhecido, {t['srm_periodo_pct']}; fora dele, {t['srm_fora_pct']}. {t['srm_dos_reprovados_no_periodo']} dos reprovados estão nesse período.
 - Versões repetidas (mesmo título e imagem no mesmo teste): {t['repetidas']}. Ids repetidos, impressões zero e cliques acima das impressões: nenhum.
 - Amostra: para ver 5% de efeito com taxa de base {t['taxa_base']} são precisos {t['n_versao']} visitantes por versão. A mediana do menor braço de um teste foi {t['mediana_braco']}; testes com amostra suficiente sozinhos: {t['testes_com_amostra']}. A análise combinada tem poder de {t['poder_combinado']}.
+- Bootstrap por teste ({t['boot_reamostras']} reamostras de testes inteiros, semente fixa): IC 95% de {t['boot_ic_baixo']} a {t['boot_ic_alto']}. Mais largo que o de Mantel-Haenszel, porque inclui a variação entre testes, e ainda inteiro abaixo de zero.
+- Teste a teste: a versão em pergunta teve taxa de clique maior em {t['pergunta_venceu']} dos {t['testes_analise']} testes ({t['pergunta_venceu_pct']}). A perda é a média, e há muitos testes em que a pergunta ganhou.
 - Sensibilidade (todos os {t['sens_testes']} testes, sem limpeza): {t['sens_lift']} (IC 95%: {t['sens_ic_baixo']} a {t['sens_ic_alto']}). A decisão não muda.
 - Segmentos (correção de Holm): {t['segs_abaixo']} de {t['segs_total']} ficam com o intervalo inteiro abaixo de zero e significativos depois da correção. Efeito por segmento vai de {t['seg_min']} a {t['seg_max']}.
 """
@@ -332,7 +375,8 @@ def gerar_painel(n, por_mes, principal):
     t = textos(n)
     # premissas dos textos fixos do painel e do README: se mudarem, os textos precisam ser revistos
     if (n["decisao"] != "não lançar" or n["decisao_sensibilidade"] != "não lançar"
-            or t["segs_abaixo"] != t["segs_total"] or n["poder"]["testes_com_amostra"] != 0):
+            or t["segs_abaixo"] != t["segs_total"] or n["poder"]["testes_com_amostra"] != 0
+            or n["bootstrap"]["lift_ic_alto_pct"] >= 0):
         raise SystemExit("O resultado mudou: revisar os textos do painel e do README.")
     dados = {
         "n": n,
@@ -400,6 +444,14 @@ def main():
     decisao, motivo = decidir(r)
     sens = mantel_haenszel(bracos)
     decisao_sens, _ = decidir(sens)
+    boot = bootstrap_por_teste(principal)
+    if abs(boot["lift_pct"] - r["lift_pct"]) > 1e-9:
+        raise SystemExit("O bootstrap não reproduz a estimativa de Mantel-Haenszel.")
+    pd.DataFrame([boot]).to_csv(RES / "10_bootstrap.csv", index=False)
+    venceu = (principal["cliques_pergunta"] / principal["impressoes_pergunta"]
+              > principal["cliques_outras"] / principal["impressoes_outras"])
+    por_teste = {"testes": int(len(principal)), "testes_pergunta_venceu": int(venceu.sum()),
+                 "pct_pergunta_venceu": float(100 * venceu.mean())}
 
     # 4) tamanho de amostra e poder
     taxa_base = r["cliques_outras"] / r["impressoes_outras"]
@@ -460,6 +512,8 @@ def main():
         "decisao": decisao,
         "motivo": motivo,
         "cliques_por_milhao": por_milhao,
+        "bootstrap": boot,
+        "por_teste": por_teste,
         "sensibilidade": sens,
         "decisao_sensibilidade": decisao_sens,
         "poder": poder,

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teste A/B do jeito certo: da pergunta à decisão | Luan Carvalho</title>
 <meta name="description" content="2.557 testes A/B reais de títulos: plano antes de olhar, checagem de divisão do tráfego, tamanho de amostra, intervalo de confiança e a decisão. Calculadora de amostra e duração.">
-<meta name="theme-color" content="#ECEEE9">
+<meta name="theme-color" content="#F3EEE3">
 <link rel="canonical" href="https://carvalhoo3.github.io/teste-ab-decisao/painel.html">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="pt_BR">
@@ -21,28 +21,30 @@
 <meta name="twitter:title" content="Teste A/B do jeito certo: título em pergunta teve −10,7% de cliques">
 <meta name="twitter:description" content="2.557 testes A/B reais, checagem de divisão do tráfego, intervalo de confiança e calculadora de amostra. Decisão: não lançar.">
 <meta name="twitter:image" content="https://carvalhoo3.github.io/teste-ab-decisao/og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%231F1B16'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23EE9F7B'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%231F1B16'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Spectral:wght@500;600;700;800&display=swap">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa.
-   Detalhe próprio deste painel: a régua de decisão (intervalo de confiança contra a regra fixada antes). */
+/* Identidade própria deste painel, no espírito de um memorando de decisão impresso:
+   papel creme, tinta sépia, títulos em serifa (Spectral), texto em Atkinson Hyperlegible,
+   verde-petróleo para ação e coral só no dado que decide.
+   Detalhe próprio: a régua de decisão (intervalo de confiança contra a regra fixada antes). */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
-  --marca-texto: #F2C230;
-  --abaixo: #7D8696;
+  --papel: #F3EEE3;
+  --papel-2: #E7DFCF;
+  --folha: #FBF8F1;
+  --tinta: #1F1B16;
+  --grafite: #5A5246;
+  --linha: rgba(31, 27, 22, 0.16);
+  --linha-forte: rgba(31, 27, 22, 0.32);
+  --cobalto: #0D6A64;
+  --cobalto-escuro: #08504B;
+  --marca-texto: #EE9F7B;
+  --abaixo: #8C8273;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte-titulo: "Spectral", Georgia, "Times New Roman", serif;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -71,7 +73,7 @@ td.num { font-variant-numeric: tabular-nums; }
 a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2, h3 { margin: 0; font-family: var(--fonte-titulo); line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
 .pular:focus { top: 1rem; color: var(--papel); }
@@ -100,8 +102,8 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 
 /* Topo */
 .topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
-.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.sobrelinha { margin: 0 0 1.1rem; padding-bottom: 0.6rem; border-bottom: 3px double var(--linha-forte); font-size: var(--pequeno); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--grafite); max-width: none; }
+.topo h1 { font-size: var(--display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.02; max-width: 20ch; margin-bottom: 1.1rem; }
 .lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
 .grifo {
   background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
@@ -200,7 +202,7 @@ button.barra { cursor: pointer; }
 .dica {
   position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
-  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(31, 27, 22, 0.22);
   opacity: 0; transition: opacity 120ms;
 }
 .dica.visivel { opacity: 1; }
@@ -283,7 +285,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .decisao .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 70ch; }
 .regua { position: relative; height: 6.5rem; margin: 1.25rem 0.75rem 0; }
 .regua-eixo { position: absolute; left: 0; right: 0; top: 3.2rem; border-top: 1px solid var(--linha-forte); }
-.regua-faixa { position: absolute; top: 2.2rem; height: 2rem; background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); border-radius: 2px; }
+.regua-faixa { position: absolute; top: 2.2rem; height: 2rem; background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #D3C8B3 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); border-radius: 2px; }
 .regua-zero { position: absolute; top: 1.6rem; height: 3.2rem; border-left: 2px dashed var(--tinta); }
 .regua-ic { position: absolute; top: 2.95rem; height: 0.5rem; background: var(--cobalto); border-radius: 3px; }
 .regua-ponto { position: absolute; top: 2.65rem; width: 1.1rem; height: 1.1rem; margin-left: -0.55rem; border-radius: 50%; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); }
@@ -328,11 +330,11 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
 .calc-grande { display: block; font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; margin: 0.25rem 0 0.75rem; }
 .calc-grande small { font-size: 0.45em; font-weight: 550; letter-spacing: 0; }
 .calc-linhas { display: grid; gap: 0.4rem; margin: 0; }
-.calc-linhas div { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.4rem; border-top: 1px solid rgba(236, 238, 233, 0.2); font-size: var(--pequeno); }
-.calc-linhas dt { color: #C9CED6; }
+.calc-linhas div { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.4rem; border-top: 1px solid rgba(243, 238, 227, 0.2); font-size: var(--pequeno); }
+.calc-linhas dt { color: #D6CDBC; }
 .calc-linhas dd { margin: 0; font-weight: 700; text-align: right; }
 .calc-erro { margin: 0.75rem 0 0; color: var(--marca-texto); font-size: var(--mini); }
-.calc-nota { font-size: var(--mini); color: #C9CED6; margin: 0.9rem 0 0; }
+.calc-nota { font-size: var(--mini); color: #D6CDBC; margin: 0.9rem 0 0; }
 .botao-claro { border-color: var(--papel); color: var(--papel); min-height: 44px; margin-top: 0.9rem; }
 .botao-claro:hover { background: var(--papel); color: var(--tinta); }
 .comparar-amostra { display: grid; gap: 0.6rem; margin: 1.5rem 0 0; }
@@ -361,15 +363,15 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
 /* Topo: lide e ações lado a lado no computador */
 .topo-grade { display: grid; gap: 1.5rem; }
 .acoes-topo { margin-top: 0; }
-.botao-principal { box-shadow: 0 1px 2px rgba(24, 32, 45, 0.18), 0 6px 16px -6px rgba(43, 69, 216, 0.55); }
+.botao-principal { box-shadow: 0 1px 2px rgba(31, 27, 22, 0.18), 0 6px 16px -6px rgba(13, 106, 100, 0.5); }
 
 /* Veredito ao lado do título da régua */
-.decisao { position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(24, 32, 45, 0.06), 0 18px 40px -24px rgba(24, 32, 45, 0.35); }
+.decisao { position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(31, 27, 22, 0.06), 0 18px 40px -24px rgba(31, 27, 22, 0.35); }
 .decisao-cabeca { display: grid; gap: 1rem 2.5rem; }
 @media (min-width: 52rem) { .decisao-cabeca { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
 .veredito { order: -1; display: grid; justify-items: start; gap: 0.4rem; margin: 0; max-width: none; }
 @media (min-width: 52rem) { .veredito { order: 0; justify-items: end; text-align: right; } }
-.veredito-num { font-size: clamp(3rem, 2rem + 4vw, 5.25rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.88; }
+.veredito-num { font-family: var(--fonte-titulo); font-size: clamp(3rem, 2rem + 4vw, 5.25rem); font-weight: 800; letter-spacing: -0.02em; line-height: 0.9; }
 .veredito-rotulo { font-size: var(--mini); color: var(--grafite); }
 .carimbo { display: inline-block; padding: 0.3rem 0.7rem; border-radius: 3px; background: var(--marca-texto); color: var(--tinta); font-size: var(--pequeno); font-weight: 750; }
 
@@ -404,13 +406,13 @@ input[aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px 
 .processo a:hover .p-num { transform: translateY(-2px); }
 
 /* Calculadora: o número corre até o valor novo e o que mudou acende */
-@keyframes acende { from { background-color: rgba(242, 194, 48, 0.4); } to { background-color: rgba(242, 194, 48, 0); } }
+@keyframes acende { from { background-color: rgba(238, 159, 123, 0.4); } to { background-color: rgba(238, 159, 123, 0); } }
 .calc-linhas dd { padding: 0 0.3rem; margin-right: -0.3rem; border-radius: 3px; }
 .calc-linhas dd.mudou { animation: acende 900ms var(--saida); }
 .semanas { display: flex; flex-wrap: wrap; gap: 3px; margin: 0.9rem 0 0; }
-.semanas i { width: 1rem; height: 0.55rem; border-radius: 2px; background: rgba(236, 238, 233, 0.18); transition: background-color 240ms var(--saida); }
+.semanas i { width: 1rem; height: 0.55rem; border-radius: 2px; background: rgba(243, 238, 227, 0.18); transition: background-color 240ms var(--saida); }
 .semanas i.cheia { background: var(--marca-texto); }
-.semanas-rotulo { margin: 0.35rem 0 0; font-size: 0.75rem; color: #C9CED6; }
+.semanas-rotulo { margin: 0.35rem 0 0; font-size: 0.75rem; color: #D6CDBC; }
 input[type="number"], select { transition: border-color var(--rapido) var(--saida), box-shadow var(--rapido) var(--saida); }
 input[type="number"]:focus-visible, select:focus-visible { border-color: var(--cobalto); }
 .botao-claro[data-feito] { background: var(--papel); color: var(--tinta); }
@@ -434,7 +436,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#EE9F7B"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· portfólio</small></span>
   </a>
   <nav aria-label="Seções do painel">
@@ -450,7 +452,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
-    <p class="sobrelinha">Teste A/B do jeito certo · 2.557 testes reais de títulos do Upworthy, 2013 a 2015</p>
+    <p class="sobrelinha">Memorando de decisão · 2.557 testes A/B reais de títulos do Upworthy, 2013 a 2015</p>
     <h1 id="titulo">Título em forma de pergunta trouxe menos cliques</h1>
     <div class="topo-grade">
       <p class="lide">Escrevi a hipótese e a regra de decisão antes de abrir os dados. Nos testes que passaram nas checagens de qualidade, o título em pergunta teve <span class="grifo"><strong>−10,7% de cliques</strong></span> em relação aos outros títulos do mesmo teste. Decisão: <strong>não lançar</strong> a pergunta como regra de redação.</p>
@@ -464,7 +466,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       <div class="decisao-cabeca">
         <div>
           <h2 id="decisao-titulo">A régua de decisão</h2>
-          <p class="apoio">A barra azul é o intervalo de confiança de 95% do efeito (−11,3% a −10,0%). A faixa listrada é a zona de "efeito pequeno demais" (−5% a +5%), fixada no plano. O intervalo ficou inteiro abaixo de zero.</p>
+          <p class="apoio">A barra verde é o intervalo de confiança de 95% do efeito (−11,3% a −10,0%). A faixa listrada é a zona de "efeito pequeno demais" (−5% a +5%), fixada no plano. O intervalo ficou inteiro abaixo de zero.</p>
         </div>
         <p class="veredito"><span class="veredito-num">−10,7%</span><span class="veredito-rotulo">de cliques · IC 95% −11,3% a −10,0%</span><span class="carimbo">Decisão: não lançar</span></p>
       </div>
@@ -498,7 +500,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       <span class="num">1 · Antes de olhar</span>
       <h2 id="s1">O que foi combinado antes de abrir os dados?</h2>
       <p class="resposta">Uma hipótese, uma métrica e uma regra de decisão com três saídas possíveis. Nada disso mudou depois.</p>
-      <p class="apoio">Escolher a métrica depois de ver o resultado é a forma mais comum de achar um "vencedor" que não existe. O plano completo está em <a href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/main/PLANO-DO-TESTE.md">PLANO-DO-TESTE.md</a>.</p>
+      <p class="apoio">Escolher a métrica depois de ver o resultado é a forma mais comum de achar um "vencedor" que não existe. O plano completo está em <a href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/master/PLANO-DO-TESTE.md">PLANO-DO-TESTE.md</a>.</p>
     </div>
     <div class="painel">
       <dl class="plano">
@@ -520,7 +522,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       <p class="apoio">Num teste justo, cada versão recebe um número parecido de visitantes. Quando não recebe (sample ratio mismatch), o sorteio quebrou e o resultado não vale. Entre junho de 2013 e janeiro de 2014, 70,1% dos testes reprovaram; fora desse período, 0,5%. Os autores da base confirmam a falha nesse período.</p>
     </div>
     <div class="painel">
-      <p class="painel-titulo">% dos testes reprovados na divisão do tráfego, por mês de início<span>Qui-quadrado por teste, reprovado se p &lt; 0,001. Em amarelo, o período com falha conhecida.</span></p>
+      <p class="painel-titulo">% dos testes reprovados na divisão do tráfego, por mês de início<span>Qui-quadrado por teste, reprovado se p &lt; 0,001. Em coral, o período com falha conhecida.</span></p>
       <img class="reserva-img" src="graficos/divisao_por_mes.png" alt="Gráfico de colunas: a porcentagem de testes reprovados na divisão do tráfego fica perto de zero, exceto de junho de 2013 a janeiro de 2014, quando passa de 50%.">
       <div class="so-com-js">
         <div class="colunas" id="meses" role="list" aria-label="Testes reprovados por mês"></div>
@@ -531,7 +533,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
         <li><span>Divisão do tráfego (sample ratio mismatch)</span><span class="estado atencao">3.530 testes</span><small>Saem da análise principal, junto com o período com falha conhecida.</small></li>
         <li><span>Mesma versão (id) repetida ou em dois testes</span><span class="estado ok">nenhuma</span></li>
         <li><span>Impressões zero ou cliques acima das impressões</span><span class="estado ok">nenhum</span></li>
-        <li><span>Versões repetidas (mesmo título e imagem no mesmo teste)</span><span class="estado atencao">15.396</span><small>Para o visitante são a mesma versão. Não é erro da base: cada uma recebeu seu próprio sorteio, então ficam e entram no braço do seu tipo de título.</small></li>
+        <li><span>Versões repetidas (mesmo título e imagem no mesmo teste)</span><span class="estado atencao">15.396</span><small>Para o visitante são a mesma versão. Cada uma recebeu seu próprio sorteio, então ficam e entram no braço do seu tipo de título.</small></li>
         <li><span>Usuário nos dois grupos</span><span class="estado nao">não dá para checar</span><small>A base só tem totais por versão, sem dado de pessoa.</small></li>
       </ul>
       <details class="ver-tabela">
@@ -593,12 +595,13 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
     <div class="secao-cabeca">
       <span class="num">4 · Resultado</span>
       <h2 id="s4">A pergunta ganha ou perde cliques?</h2>
-      <p class="resposta">Perde: −10,7%, com intervalo de −11,3% a −10,0%. O intervalo diz mais que o p-valor (menor que 0,001): mostra o tamanho da perda, não só que ela existe.</p>
+      <p class="resposta">Perde: −10,7%, com intervalo de −11,3% a −10,0%. O p-valor (menor que 0,001) diz que a perda existe; o intervalo diz de quanto ela é.</p>
+      <p class="apoio">Conferi o intervalo de outro jeito, sorteando testes inteiros (4.000 reamostras): −12,2% a −9,1%. Fica mais largo porque os testes diferem entre si, e continua inteiro abaixo de zero.</p>
       <p class="apoio">Sem tirar os testes com problema, o efeito fica em −11,0%: a limpeza muda pouco aqui, mas era a única forma de saber. Nos segmentos, todos ficam abaixo de zero, de −13,2% a −8,5%, mesmo depois da correção de Holm para 5 comparações.</p>
     </div>
     <div class="painel">
       <div class="painel-topo">
-        <p class="painel-titulo" style="margin:0">Efeito do título em pergunta na taxa de clique<span>Ponto: estimativa. Barra: IC 95%. Faixa cinza: −5% a +5%.</span></p>
+        <p class="painel-titulo" style="margin:0">Efeito do título em pergunta na taxa de clique<span>Ponto: estimativa. Barra: IC 95%. Faixa clara: −5% a +5%.</span></p>
         <fieldset class="alternar so-com-js">
           <legend>Quais testes entram</legend>
           <button type="button" class="chip" aria-pressed="true" data-base="limpos">Testes limpos</button>
@@ -632,13 +635,13 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
   <section class="secao" id="decisao-final" aria-labelledby="s5">
     <div class="secao-cabeca">
       <span class="num">5 · Decisão</span>
-      <h2 id="s5">O que eu faria com isso</h2>
+      <h2 id="s5">Recomendação para a redação</h2>
       <p class="resposta">Não lançar a pergunta como regra. Adotada, ela custaria cerca de 1.139 cliques a cada 1 milhão de impressões.</p>
     </div>
     <div class="painel texto-longo">
       <ol class="lista-recomendacao">
         <li><span><strong>Não virar regra.</strong> O intervalo inteiro fica abaixo de zero, em todos os anos e nos dois tipos de teste. Pela regra combinada antes, a saída é "não lançar".</span></li>
-        <li><span><strong>Não proibir a pergunta.</strong> É uma média: há testes em que a pergunta venceu. O dado diz que, como padrão, ela perde; um título específico ainda pode ser testado.</span></li>
+        <li><span><strong>Não proibir a pergunta.</strong> É uma média: a pergunta teve taxa de clique maior em 920 dos 2.557 testes (36,0%). Como padrão ela perde; um título específico ainda pode ser testado.</span></li>
         <li><span><strong>Checar a divisão do tráfego em todo teste, antes do resultado.</strong> Aqui, 15,5% dos testes tinham o sorteio quebrado. Uma checagem automática teria avisado a equipe em junho de 2013, não meses depois.</span></li>
         <li><span><strong>Parar de decidir regras com um teste só.</strong> Com 3.606 visitantes por versão, um teste não vê diferenças de 5%. Para regras de redação, juntar testes parecidos, como foi feito aqui.</span></li>
       </ol>
@@ -655,11 +658,11 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
         <div><dt>Fonte</dt><dd><a href="https://osf.io/jd64p/">Upworthy Research Archive</a> (Matias e outros, 2021, <a href="https://doi.org/10.1038/s41597-021-00934-7">Scientific Data</a>), conjunto confirmatório: 105.551 versões de 22.743 testes A/B de títulos, de 2013-01-24 a 2015-04-30.</dd></div>
         <div><dt>Licença</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, conferida na página do projeto no OSF.</dd></div>
         <div><dt>Ferramentas</dt><dd>SQL (SQLite) com CTE e funções de janela para a tabela do teste e as checagens; Python com scipy e statsmodels para a estatística; matplotlib para as imagens; este painel é gerado pelo analise.py.</dd></div>
-        <div><dt>Limites</dt><dd>A base tem só totais por versão: não dá para checar usuário nos dois grupos nem separar por aparelho. Os títulos em pergunta foram escritos por editores, então o efeito é o de "perguntas como a equipe escrevia", não de qualquer pergunta. Os dados são de 2013 a 2015, de um site de notícias; outro público pode reagir diferente.</dd></div>
+        <div><dt>Limites</dt><dd>A base tem só totais por versão: não dá para checar usuário nos dois grupos nem separar por aparelho. Os títulos em pergunta foram escritos por editores, então o efeito medido vale para "perguntas como a equipe escrevia" e pode mudar com outro estilo de pergunta. Os dados são de 2013 a 2015, de um site de notícias; outro público pode reagir diferente.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/teste-ab-decisao">Ver o código no GitHub</a>
-        <a class="botao" href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/main/PLANO-DO-TESTE.md">Ler o plano do teste</a>
+        <a class="botao" href="https://github.com/CarvalhoO3/teste-ab-decisao/blob/master/PLANO-DO-TESTE.md">Ler o plano do teste</a>
       </div>
     </div>
   </section>
@@ -672,7 +675,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
 
 <div class="dica" id="dica" role="tooltip" aria-hidden="true"></div>
 
-<script id="dados" type="application/json">{"n": {"base": {"versoes": 105551, "testes": 22743, "versoes_pergunta": 7993, "pct_versoes_pergunta": 7.572642608786274, "inicio": "2013-01-24", "fim": "2015-04-30"}, "checagens": {"versoes_na_base": 105551, "testes_na_base": 22743, "id_de_versao_repetido": 0, "versao_repetida_mesmo_titulo_e_imagem": 15396, "impressoes_zero": 0, "cliques_maior_que_impressoes": 0, "versao_sem_id_de_imagem": 131, "testes_com_uma_versao_so": 2, "testes_no_periodo_com_problema": 4907, "versoes_com_titulo_pergunta": 7993}, "divisao_trafego": {"testes_checados": 22741, "reprovados": 3530, "pct_reprovados": 15.52262433490172, "pct_reprovados_periodo_problema": 70.09174311926606, "pct_reprovados_fora_periodo": 0.5158107198923525, "testes_periodo_problema": 4905, "reprovados_periodo_problema": 3438, "reprovados_fora_periodo": 92, "pct_dos_reprovados_no_periodo": 97.39376770538243}, "funil": [{"ordem": 1, "etapa": "Testes na base", "testes": 22743, "pct_da_base": 100.0, "saem_nesta_etapa": null}, {"ordem": 2, "etapa": "Têm título em pergunta e título comum", "testes": 3222, "pct_da_base": 14.2, "saem_nesta_etapa": 19521.0}, {"ordem": 3, "etapa": "Fora do período com problema conhecido", "testes": 2571, "pct_da_base": 11.3, "saem_nesta_etapa": 651.0}, {"ordem": 4, "etapa": "E passam na divisão do tráfego (entram na análise)", "testes": 2557, "pct_da_base": 11.2, "saem_nesta_etapa": 14.0}], "resultado": {"testes": 2557, "impressoes_pergunta": 12419095, "impressoes_outras": 30572458, "cliques_pergunta": 121338, "cliques_outras": 319995, "taxa_pergunta_pct": 0.9770277141772408, "taxa_outras_pct": 1.0466773721628795, "lift_pct": -10.665996645816655, "lift_ic_baixo_pct": -11.288575298898106, "lift_ic_alto_pct": -10.03904872259238, "ep_log_rr": 0.0035681826253350273, "dif_por_mil": -1.1388350904430093, "dif_ic_baixo_por_mil": -1.2077919434626512, "dif_ic_alto_por_mil": -1.0698782374233675, "p_valor": 0.0, "qui_quadrado_cmh": 1001.2494527209527, "razao_chances_statsmodels": 0.8918624108731422}, "decisao": "não lançar", "motivo": "o intervalo de confiança inteiro está abaixo de zero: a pergunta perde cliques", "cliques_por_milhao": {"centro": -1138.8350904430094, "baixo": -1207.7919434626513, "alto": -1069.8782374233674}, "sensibilidade": {"testes": 3222, "impressoes_pergunta": 16181203, "impressoes_outras": 37754496, "cliques_pergunta": 178008, "cliques_outras": 443334, "taxa_pergunta_pct": 1.1000912602109991, "taxa_outras_pct": 1.1742548490118898, "lift_pct": -11.005322027897046, "lift_ic_baixo_pct": -11.521377764058327, "lift_ic_alto_pct": -10.486256372321401, "ep_log_rr": 0.0029671992676541894, "dif_por_mil": -1.3275464331350115, "dif_ic_baixo_por_mil": -1.392218019964265, "dif_ic_alto_por_mil": -1.2628748463057582, "p_valor": 0.0, "qui_quadrado_cmh": 1547.78314833703, "razao_chances_statsmodels": 0.8881516198492159}, "decisao_sensibilidade": "não lançar", "poder": {"taxa_base_pct": 1.0466773721628793, "menor_efeito_pct": 5.0, "alfa": 0.05, "poder": 0.8, "amostra_por_versao": 608220, "mediana_menor_braco": 3606.0, "testes_com_amostra": 0, "pct_testes_com_amostra": 0.0, "poder_analise_combinada_pct": 100.0}, "segmentos": [{"grupo": "Ano", "segmento": "2013", "testes": 384, "lift_pct": -8.505605104452451, "lift_ic_baixo_pct": -9.985077653020724, "lift_ic_alto_pct": -7.001816154059936, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Ano", "segmento": "2014", "testes": 1837, "lift_pct": -11.07273305128592, "lift_ic_baixo_pct": -11.790187757804759, "lift_ic_alto_pct": -10.349442925295914, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Ano", "segmento": "2015", "testes": 336, "lift_pct": -11.810591358026057, "lift_ic_baixo_pct": -14.10072398760387, "lift_ic_alto_pct": -9.459402248061831, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Tipo de teste", "segmento": "Só o título muda", "testes": 2369, "lift_pct": -10.425683664018893, "lift_ic_baixo_pct": -11.077999528951155, "lift_ic_alto_pct": -9.768582526764957, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Tipo de teste", "segmento": "Título e imagem mudam", "testes": 188, "lift_pct": -13.243887674119414, "lift_ic_baixo_pct": -15.306676020302213, "lift_ic_alto_pct": -11.13085810984289, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}]}, "t": {"decisao": "não lançar", "lift": "−10,7%", "lift_abs": "10,7", "ic_baixo": "−11,3%", "ic_alto": "−10,0%", "taxa_pergunta": "0,98%", "taxa_outras": "1,05%", "por_mil": "1,14", "por_milhao": "1.139", "por_milhao_a": "1.070", "por_milhao_b": "1.208", "testes_analise": "2.557", "impressoes_analise": "43,0", "testes_base": "22.743", "versoes_base": "105.551", "pct_versoes_pergunta": "7,6%", "srm_reprovados": "3.530", "srm_checados": "22.741", "srm_pct": "15,5%", "srm_periodo_pct": "70,1%", "srm_fora_pct": "0,5%", "srm_dos_reprovados_no_periodo": "97,4%", "repetidas": "15.396", "n_versao": "608.220", "taxa_base": "1,05%", "taxa_base_campo": "1.046677", "mediana_braco": "3.606", "testes_com_amostra": "0", "poder_combinado": "mais de 99%", "sens_lift": "−11,0%", "sens_ic_baixo": "−11,5%", "sens_ic_alto": "−10,5%", "sens_testes": "3.222", "p_valor": "menor que 0,001", "inicio": "2013-01-24", "fim": "2015-04-30", "segs_total": "5", "segs_abaixo": "5", "seg_min": "−13,2%", "seg_max": "−8,5%"}, "mes": [{"mes": "2013-01", "testes": 9, "reprovados": 1, "pct_reprovados": 11.1, "reprovados_acumulados": 1, "periodo_com_problema": 0}, {"mes": "2013-02", "testes": 121, "reprovados": 3, "pct_reprovados": 2.5, "reprovados_acumulados": 4, "periodo_com_problema": 0}, {"mes": "2013-03", "testes": 216, "reprovados": 10, "pct_reprovados": 4.6, "reprovados_acumulados": 14, "periodo_com_problema": 0}, {"mes": "2013-04", "testes": 399, "reprovados": 7, "pct_reprovados": 1.8, "reprovados_acumulados": 21, "periodo_com_problema": 0}, {"mes": "2013-05", "testes": 378, "reprovados": 9, "pct_reprovados": 2.4, "reprovados_acumulados": 30, "periodo_com_problema": 0}, {"mes": "2013-06", "testes": 695, "reprovados": 151, "pct_reprovados": 21.7, "reprovados_acumulados": 181, "periodo_com_problema": 1}, {"mes": "2013-07", "testes": 810, "reprovados": 495, "pct_reprovados": 61.1, "reprovados_acumulados": 676, "periodo_com_problema": 1}, {"mes": "2013-08", "testes": 838, "reprovados": 464, "pct_reprovados": 55.4, "reprovados_acumulados": 1140, "periodo_com_problema": 1}, {"mes": "2013-09", "testes": 835, "reprovados": 545, "pct_reprovados": 65.3, "reprovados_acumulados": 1685, "periodo_com_problema": 1}, {"mes": "2013-10", "testes": 694, "reprovados": 539, "pct_reprovados": 77.7, "reprovados_acumulados": 2224, "periodo_com_problema": 1}, {"mes": "2013-11", "testes": 685, "reprovados": 604, "pct_reprovados": 88.2, "reprovados_acumulados": 2828, "periodo_com_problema": 1}, {"mes": "2013-12", "testes": 683, "reprovados": 560, "pct_reprovados": 82.0, "reprovados_acumulados": 3388, "periodo_com_problema": 1}, {"mes": "2014-01", "testes": 674, "reprovados": 108, "pct_reprovados": 16.0, "reprovados_acumulados": 3496, "periodo_com_problema": 1}, {"mes": "2014-02", "testes": 787, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3497, "periodo_com_problema": 0}, {"mes": "2014-03", "testes": 767, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3498, "periodo_com_problema": 0}, {"mes": "2014-04", "testes": 832, "reprovados": 3, "pct_reprovados": 0.4, "reprovados_acumulados": 3501, "periodo_com_problema": 0}, {"mes": "2014-05", "testes": 807, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3502, "periodo_com_problema": 0}, {"mes": "2014-06", "testes": 1049, "reprovados": 4, "pct_reprovados": 0.4, "reprovados_acumulados": 3506, "periodo_com_problema": 0}, {"mes": "2014-07", "testes": 1143, "reprovados": 3, "pct_reprovados": 0.3, "reprovados_acumulados": 3509, "periodo_com_problema": 0}, {"mes": "2014-08", "testes": 1358, "reprovados": 5, "pct_reprovados": 0.4, "reprovados_acumulados": 3514, "periodo_com_problema": 0}, {"mes": "2014-09", "testes": 1669, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3515, "periodo_com_problema": 0}, {"mes": "2014-10", "testes": 1756, "reprovados": 4, "pct_reprovados": 0.2, "reprovados_acumulados": 3519, "periodo_com_problema": 0}, {"mes": "2014-11", "testes": 1269, "reprovados": 4, "pct_reprovados": 0.3, "reprovados_acumulados": 3523, "periodo_com_problema": 0}, {"mes": "2014-12", "testes": 1174, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3524, "periodo_com_problema": 0}, {"mes": "2015-01", "testes": 875, "reprovados": 2, "pct_reprovados": 0.2, "reprovados_acumulados": 3526, "periodo_com_problema": 0}, {"mes": "2015-02", "testes": 798, "reprovados": 2, "pct_reprovados": 0.3, "reprovados_acumulados": 3528, "periodo_com_problema": 0}, {"mes": "2015-03", "testes": 731, "reprovados": 0, "pct_reprovados": 0.0, "reprovados_acumulados": 3528, "periodo_com_problema": 0}, {"mes": "2015-04", "testes": 689, "reprovados": 2, "pct_reprovados": 0.3, "reprovados_acumulados": 3530, "periodo_com_problema": 0}]}</script>
+<script id="dados" type="application/json">{"n": {"base": {"versoes": 105551, "testes": 22743, "versoes_pergunta": 7993, "pct_versoes_pergunta": 7.572642608786274, "inicio": "2013-01-24", "fim": "2015-04-30"}, "checagens": {"versoes_na_base": 105551, "testes_na_base": 22743, "id_de_versao_repetido": 0, "versao_repetida_mesmo_titulo_e_imagem": 15396, "impressoes_zero": 0, "cliques_maior_que_impressoes": 0, "versao_sem_id_de_imagem": 131, "testes_com_uma_versao_so": 2, "testes_no_periodo_com_problema": 4907, "versoes_com_titulo_pergunta": 7993}, "divisao_trafego": {"testes_checados": 22741, "reprovados": 3530, "pct_reprovados": 15.52262433490172, "pct_reprovados_periodo_problema": 70.09174311926606, "pct_reprovados_fora_periodo": 0.5158107198923525, "testes_periodo_problema": 4905, "reprovados_periodo_problema": 3438, "reprovados_fora_periodo": 92, "pct_dos_reprovados_no_periodo": 97.39376770538243}, "funil": [{"ordem": 1, "etapa": "Testes na base", "testes": 22743, "pct_da_base": 100.0, "saem_nesta_etapa": null}, {"ordem": 2, "etapa": "Têm título em pergunta e título comum", "testes": 3222, "pct_da_base": 14.2, "saem_nesta_etapa": 19521.0}, {"ordem": 3, "etapa": "Fora do período com problema conhecido", "testes": 2571, "pct_da_base": 11.3, "saem_nesta_etapa": 651.0}, {"ordem": 4, "etapa": "E passam na divisão do tráfego (entram na análise)", "testes": 2557, "pct_da_base": 11.2, "saem_nesta_etapa": 14.0}], "resultado": {"testes": 2557, "impressoes_pergunta": 12419095, "impressoes_outras": 30572458, "cliques_pergunta": 121338, "cliques_outras": 319995, "taxa_pergunta_pct": 0.9770277141772408, "taxa_outras_pct": 1.0466773721628795, "lift_pct": -10.665996645816655, "lift_ic_baixo_pct": -11.288575298898106, "lift_ic_alto_pct": -10.03904872259238, "ep_log_rr": 0.0035681826253350273, "dif_por_mil": -1.1388350904430093, "dif_ic_baixo_por_mil": -1.2077919434626512, "dif_ic_alto_por_mil": -1.0698782374233675, "p_valor": 0.0, "qui_quadrado_cmh": 1001.2494527209527, "razao_chances_statsmodels": 0.8918624108731422}, "decisao": "não lançar", "motivo": "o intervalo de confiança inteiro está abaixo de zero: a pergunta perde cliques", "cliques_por_milhao": {"centro": -1138.8350904430094, "baixo": -1207.7919434626513, "alto": -1069.8782374233674}, "bootstrap": {"reamostras": 4000, "semente": 20261210, "testes": 2557, "lift_pct": -10.665996645816655, "lift_ic_baixo_pct": -12.168140127131144, "lift_ic_alto_pct": -9.116118736854235, "pct_reamostras_abaixo_de_zero": 100.0}, "por_teste": {"testes": 2557, "testes_pergunta_venceu": 920, "pct_pergunta_venceu": 35.97966366836136}, "sensibilidade": {"testes": 3222, "impressoes_pergunta": 16181203, "impressoes_outras": 37754496, "cliques_pergunta": 178008, "cliques_outras": 443334, "taxa_pergunta_pct": 1.1000912602109991, "taxa_outras_pct": 1.1742548490118898, "lift_pct": -11.005322027897046, "lift_ic_baixo_pct": -11.521377764058327, "lift_ic_alto_pct": -10.486256372321401, "ep_log_rr": 0.0029671992676541894, "dif_por_mil": -1.3275464331350115, "dif_ic_baixo_por_mil": -1.392218019964265, "dif_ic_alto_por_mil": -1.2628748463057582, "p_valor": 0.0, "qui_quadrado_cmh": 1547.78314833703, "razao_chances_statsmodels": 0.8881516198492159}, "decisao_sensibilidade": "não lançar", "poder": {"taxa_base_pct": 1.0466773721628793, "menor_efeito_pct": 5.0, "alfa": 0.05, "poder": 0.8, "amostra_por_versao": 608220, "mediana_menor_braco": 3606.0, "testes_com_amostra": 0, "pct_testes_com_amostra": 0.0, "poder_analise_combinada_pct": 100.0}, "segmentos": [{"grupo": "Ano", "segmento": "2013", "testes": 384, "lift_pct": -8.505605104452451, "lift_ic_baixo_pct": -9.985077653020724, "lift_ic_alto_pct": -7.001816154059936, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Ano", "segmento": "2014", "testes": 1837, "lift_pct": -11.07273305128592, "lift_ic_baixo_pct": -11.790187757804759, "lift_ic_alto_pct": -10.349442925295914, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Ano", "segmento": "2015", "testes": 336, "lift_pct": -11.810591358026057, "lift_ic_baixo_pct": -14.10072398760387, "lift_ic_alto_pct": -9.459402248061831, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Tipo de teste", "segmento": "Só o título muda", "testes": 2369, "lift_pct": -10.425683664018893, "lift_ic_baixo_pct": -11.077999528951155, "lift_ic_alto_pct": -9.768582526764957, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}, {"grupo": "Tipo de teste", "segmento": "Título e imagem mudam", "testes": 188, "lift_pct": -13.243887674119414, "lift_ic_baixo_pct": -15.306676020302213, "lift_ic_alto_pct": -11.13085810984289, "p_valor": 0.0, "p_holm": 0.0, "significativo_apos_holm": true}]}, "t": {"decisao": "não lançar", "lift": "−10,7%", "lift_abs": "10,7", "ic_baixo": "−11,3%", "ic_alto": "−10,0%", "taxa_pergunta": "0,98%", "taxa_outras": "1,05%", "por_mil": "1,14", "por_milhao": "1.139", "por_milhao_a": "1.070", "por_milhao_b": "1.208", "testes_analise": "2.557", "impressoes_analise": "43,0", "testes_base": "22.743", "versoes_base": "105.551", "pct_versoes_pergunta": "7,6%", "srm_reprovados": "3.530", "srm_checados": "22.741", "srm_pct": "15,5%", "srm_periodo_pct": "70,1%", "srm_fora_pct": "0,5%", "srm_dos_reprovados_no_periodo": "97,4%", "repetidas": "15.396", "n_versao": "608.220", "taxa_base": "1,05%", "taxa_base_campo": "1.046677", "mediana_braco": "3.606", "testes_com_amostra": "0", "poder_combinado": "mais de 99%", "sens_lift": "−11,0%", "sens_ic_baixo": "−11,5%", "sens_ic_alto": "−10,5%", "sens_testes": "3.222", "p_valor": "menor que 0,001", "inicio": "2013-01-24", "fim": "2015-04-30", "segs_total": "5", "segs_abaixo": "5", "seg_min": "−13,2%", "seg_max": "−8,5%", "boot_ic_baixo": "−12,2%", "boot_ic_alto": "−9,1%", "boot_reamostras": "4.000", "pergunta_venceu": "920", "pergunta_venceu_pct": "36,0%"}, "mes": [{"mes": "2013-01", "testes": 9, "reprovados": 1, "pct_reprovados": 11.1, "reprovados_acumulados": 1, "periodo_com_problema": 0}, {"mes": "2013-02", "testes": 121, "reprovados": 3, "pct_reprovados": 2.5, "reprovados_acumulados": 4, "periodo_com_problema": 0}, {"mes": "2013-03", "testes": 216, "reprovados": 10, "pct_reprovados": 4.6, "reprovados_acumulados": 14, "periodo_com_problema": 0}, {"mes": "2013-04", "testes": 399, "reprovados": 7, "pct_reprovados": 1.8, "reprovados_acumulados": 21, "periodo_com_problema": 0}, {"mes": "2013-05", "testes": 378, "reprovados": 9, "pct_reprovados": 2.4, "reprovados_acumulados": 30, "periodo_com_problema": 0}, {"mes": "2013-06", "testes": 695, "reprovados": 151, "pct_reprovados": 21.7, "reprovados_acumulados": 181, "periodo_com_problema": 1}, {"mes": "2013-07", "testes": 810, "reprovados": 495, "pct_reprovados": 61.1, "reprovados_acumulados": 676, "periodo_com_problema": 1}, {"mes": "2013-08", "testes": 838, "reprovados": 464, "pct_reprovados": 55.4, "reprovados_acumulados": 1140, "periodo_com_problema": 1}, {"mes": "2013-09", "testes": 835, "reprovados": 545, "pct_reprovados": 65.3, "reprovados_acumulados": 1685, "periodo_com_problema": 1}, {"mes": "2013-10", "testes": 694, "reprovados": 539, "pct_reprovados": 77.7, "reprovados_acumulados": 2224, "periodo_com_problema": 1}, {"mes": "2013-11", "testes": 685, "reprovados": 604, "pct_reprovados": 88.2, "reprovados_acumulados": 2828, "periodo_com_problema": 1}, {"mes": "2013-12", "testes": 683, "reprovados": 560, "pct_reprovados": 82.0, "reprovados_acumulados": 3388, "periodo_com_problema": 1}, {"mes": "2014-01", "testes": 674, "reprovados": 108, "pct_reprovados": 16.0, "reprovados_acumulados": 3496, "periodo_com_problema": 1}, {"mes": "2014-02", "testes": 787, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3497, "periodo_com_problema": 0}, {"mes": "2014-03", "testes": 767, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3498, "periodo_com_problema": 0}, {"mes": "2014-04", "testes": 832, "reprovados": 3, "pct_reprovados": 0.4, "reprovados_acumulados": 3501, "periodo_com_problema": 0}, {"mes": "2014-05", "testes": 807, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3502, "periodo_com_problema": 0}, {"mes": "2014-06", "testes": 1049, "reprovados": 4, "pct_reprovados": 0.4, "reprovados_acumulados": 3506, "periodo_com_problema": 0}, {"mes": "2014-07", "testes": 1143, "reprovados": 3, "pct_reprovados": 0.3, "reprovados_acumulados": 3509, "periodo_com_problema": 0}, {"mes": "2014-08", "testes": 1358, "reprovados": 5, "pct_reprovados": 0.4, "reprovados_acumulados": 3514, "periodo_com_problema": 0}, {"mes": "2014-09", "testes": 1669, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3515, "periodo_com_problema": 0}, {"mes": "2014-10", "testes": 1756, "reprovados": 4, "pct_reprovados": 0.2, "reprovados_acumulados": 3519, "periodo_com_problema": 0}, {"mes": "2014-11", "testes": 1269, "reprovados": 4, "pct_reprovados": 0.3, "reprovados_acumulados": 3523, "periodo_com_problema": 0}, {"mes": "2014-12", "testes": 1174, "reprovados": 1, "pct_reprovados": 0.1, "reprovados_acumulados": 3524, "periodo_com_problema": 0}, {"mes": "2015-01", "testes": 875, "reprovados": 2, "pct_reprovados": 0.2, "reprovados_acumulados": 3526, "periodo_com_problema": 0}, {"mes": "2015-02", "testes": 798, "reprovados": 2, "pct_reprovados": 0.3, "reprovados_acumulados": 3528, "periodo_com_problema": 0}, {"mes": "2015-03", "testes": 731, "reprovados": 0, "pct_reprovados": 0.0, "reprovados_acumulados": 3528, "periodo_com_problema": 0}, {"mes": "2015-04", "testes": 689, "reprovados": 2, "pct_reprovados": 0.3, "reprovados_acumulados": 3530, "periodo_com_problema": 0}]}</script>
 <script>
 (function () {
   "use strict";
@@ -871,6 +874,7 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       lista.innerHTML = "";
       var r = base === "todos" ? N.sensibilidade : N.resultado;
       lista.appendChild(linha(base === "todos" ? "Todos os testes" : "Testes limpos (principal)", r, true));
+      if (base !== "todos") lista.appendChild(linha("Mesmos testes, bootstrap por teste", N.bootstrap, false));
       if (base === "todos") {
         lista.appendChild(sep("Segmentos são calculados só nos testes limpos"));
         lista.appendChild(linha("Testes limpos (principal)", N.resultado, false));
