@@ -11,7 +11,7 @@ Base:     2.557 testes A/B reais de títulos do Upworthy, 2013 a 2015
 
 ## Decisão: não lançar
 
-Nos 2.557 testes que passaram nas checagens, o título em forma de pergunta teve **−10,7% de cliques** em relação às outras versões do mesmo teste. O intervalo de confiança de 95% vai de −11,3% a −10,0%. Refiz o intervalo sorteando testes inteiros (bootstrap com 4.000 reamostras) e ele abriu para −12,2% a −9,1%, ainda inteiro abaixo de zero. Como regra da casa, a pergunta custaria cerca de 1.139 cliques a cada 1 milhão de impressões (entre 1.070 e 1.208).
+Nos 2.557 testes que passaram nas checagens, o título em forma de pergunta teve **−10,7% de cliques** em relação às outras versões do mesmo teste. O intervalo de 95% que uso para decidir sorteia testes inteiros (bootstrap com 4.000 reamostras) e vai de −12,2% a −9,1%, inteiro abaixo de zero. O intervalo de Mantel-Haenszel previsto no plano dá −11,3% a −10,0%; ele é estreito demais (explico abaixo), e a decisão é a mesma pelos dois. Como regra da casa, a pergunta custaria cerca de 1.139 cliques a cada 1 milhão de impressões (entre 965 e 1.307, também sorteando testes).
 
 A regra de decisão foi escrita antes de eu abrir os dados, em [PLANO-DO-TESTE.md](PLANO-DO-TESTE.md): intervalo inteiro abaixo de zero significa não lançar.
 
@@ -19,11 +19,11 @@ A regra de decisão foi escrita antes de eu abrir os dados, em [PLANO-DO-TESTE.m
 
 ## Por que confio no número
 
-Antes de olhar o resultado, conferi se cada teste dividiu o tráfego de forma justa (a checagem de *sample ratio mismatch*). 3.530 de 22.741 testes reprovaram (15,5%). Quase todos caíram num período só: entre junho de 2013 e janeiro de 2014 reprovaram 70,1% dos testes, e fora dele 0,5%. Os autores da base avisam que a randomização do site falhou nessas datas. A checagem achou o defeito sem eu dizer onde procurar, e esses testes saíram da análise.
+Antes de olhar o resultado, conferi se cada teste dividiu o tráfego de forma justa (a checagem de *sample ratio mismatch*). 3.530 de 22.741 testes reprovaram (15,5%). Quase todos caíram num período só: entre 25/06/2013 e 10/01/2014 reprovaram 70,1% dos testes, e fora dele 0,5%. Os autores da base avisam que a randomização do site falhou nessas datas. A checagem achou o defeito sem eu dizer onde procurar, e esses testes saíram da análise.
 
 ![Testes reprovados na divisão do tráfego por mês](graficos/divisao_por_mes.png)
 
-A comparação é feita dentro de cada teste: versões em pergunta contra as outras versões do mesmo teste, sorteadas para o mesmo público no mesmo período. Os testes são somados com peso pelo tamanho (Mantel-Haenszel), para que um teste enorme ou um mês atípico não decida sozinho. A taxa de clique foi 0,98% nas perguntas e 1,05% nas outras.
+A comparação é feita dentro de cada teste: versões em pergunta contra as outras versões do mesmo teste, sorteadas para o mesmo público no mesmo período. Os testes são combinados pelo método de Mantel-Haenszel, que só compara versões dentro do mesmo teste e nunca mistura um teste com outro. Cada teste pesa conforme o tamanho, então teste maior pesa mais. Somar todas as impressões e cliques de uma vez misturaria testes de públicos e épocas diferentes e daria uma comparação injusta.
 
 Se eu não tivesse limpado nada, usando todos os 3.222 testes que têm os dois tipos de título, o efeito seria −11,0% (−11,5% a −10,5%). A decisão seria a mesma, e só deu para saber disso fazendo a conta.
 
@@ -82,9 +82,9 @@ Mantive as 15.396 versões que repetem título e imagem dentro do mesmo teste. P
 
 Uma checagem do plano não deu para fazer: ver se algum visitante caiu nos dois grupos. A base tem só totais por versão, sem dado de pessoa. Deixei isso escrito no plano e no painel em vez de fingir que foi checado.
 
-O intervalo que eu publiquei primeiro (−11,3% a −10,0%) era estreito demais para o que ele pretendia dizer. Ele trata cada impressão como independente e supõe o mesmo efeito em todos os testes. Quando refiz a conta sorteando testes inteiros, a largura mais que dobrou. A decisão continuou a mesma, mas agora mostro os dois intervalos.
+O intervalo que eu publiquei primeiro (−11,3% a −10,0%, o de Mantel-Haenszel previsto no plano) era estreito demais para o que ele pretendia dizer. Ele trata cada impressão como independente e supõe o mesmo efeito em todos os testes. Quando refiz a conta sorteando testes inteiros, a largura mais que dobrou. A decisão continuou a mesma; agora o intervalo que decide é o do bootstrap, e o de Mantel-Haenszel aparece ao lado.
 
-Eu não proibiria a pergunta. Em 920 dos 2.557 testes (36,0%) a versão em pergunta teve taxa de clique maior. A perda é a média, e um título específico ainda merece ser testado.
+Eu também não proibiria a pergunta. Em 920 dos 2.557 testes (36,0%) a versão em pergunta teve taxa de clique maior, mas boa parte disso é ruído: com braços desse tamanho, se a perda fosse a mesma em todos os testes, o acaso sozinho daria cerca de 699 testes (27,3%; de 656 a 743 em 95% das 2.000 simulações). As cerca de 221 vitórias a mais indicam que o efeito varia de um teste para outro, sem dizer em quais títulos a pergunta vai bem.
 
 ## Onde este memorando pode estar errado
 
@@ -107,7 +107,7 @@ python -m venv .venv
 
 O script baixa a base do OSF para `dados/` (fora do Git), monta o banco SQLite, roda as 6 consultas de `sql/`, faz a estatística e gera `resultados/`, `graficos/` e `painel.html`. Rodado duas vezes, ele dá arquivos idênticos (o bootstrap usa semente fixa). Ele também para com erro se a base mudar de tamanho ou se o resultado mudar a ponto de deixar os textos do painel errados.
 
-`conferir_textos.py` confere que todo número deste README, da versão em inglês e do painel aparece nos arquivos de `resultados/`. `previews/gerar_previews.py` abre o painel com Playwright em 1440, 390 e 360 px, confere console e rolagem lateral e gera as imagens de prévia.
+`conferir_textos.py` procura cada número deste README, da versão em inglês e do painel (texto visível, `alt` e `aria-label`) em `numeros.json` e nas tabelas resumidas de `resultados/`, no arredondamento em que foi escrito. Ele pega número que não sai de lugar nenhum, mas não confere se o número está na frase certa, e deixa passar inteiros até 10 e uma lista curta de valores fixos (parâmetros do plano, anos, larguras de tela). `previews/gerar_previews.py` abre o painel com Playwright em 1440, 390 e 360 px, confere console e rolagem lateral e gera as imagens de prévia.
 
 ## Fonte e licenças
 

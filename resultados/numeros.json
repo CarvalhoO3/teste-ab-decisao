@@ -28,7 +28,9 @@
     "testes_periodo_problema": 4905,
     "reprovados_periodo_problema": 3438,
     "reprovados_fora_periodo": 92,
-    "pct_dos_reprovados_no_periodo": 97.39376770538243
+    "pct_dos_reprovados_no_periodo": 97.39376770538243,
+    "mes_pico": "novembro de 2013",
+    "pct_reprovados_mes_pico": 88.2
   },
   "funil": [
     {
@@ -93,12 +95,21 @@
     "lift_pct": -10.665996645816655,
     "lift_ic_baixo_pct": -12.168140127131144,
     "lift_ic_alto_pct": -9.116118736854235,
-    "pct_reamostras_abaixo_de_zero": 100.0
+    "pct_reamostras_abaixo_de_zero": 100.0,
+    "por_milhao": -1138.8350904430092,
+    "por_milhao_ic_baixo": -1306.5985867529114,
+    "por_milhao_ic_alto": -965.2073580844816
   },
   "por_teste": {
     "testes": 2557,
     "testes_pergunta_venceu": 920,
-    "pct_pergunta_venceu": 35.97966366836136
+    "pct_pergunta_venceu": 35.97966366836136,
+    "simulacoes": 2000,
+    "esperado_por_acaso": 699,
+    "pct_esperado_por_acaso": 27.336722721939772,
+    "esperado_baixo": 656,
+    "esperado_alto": 743,
+    "alem_do_acaso": 221
   },
   "sensibilidade": {
     "testes": 3222,

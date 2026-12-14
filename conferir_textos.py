@@ -1,9 +1,11 @@
 """Confere que todo número dos textos sai dos arquivos de resultados/.
 
-Lê README.md, README.en.md, painel.html (só o texto visível) e, se existir, linkedin.txt.
+Lê README.md, README.en.md, painel.html (texto visível, alt, aria-label e title) e, se existir,
+linkedin.txt.
 Cada número encontrado precisa bater, no arredondamento em que foi escrito, com algum valor
 de resultados/numeros.json ou das tabelas resumidas de resultados/. Ficam de fora só os
 parâmetros do plano e números que não são dados (anos, 95% de confiança, larguras de tela).
+Limite: confere que o número existe em resultados/, não que está na frase certa.
 Rode depois do analise.py:  .venv\\Scripts\\python.exe -I conferir_textos.py
 """
 import csv
@@ -17,10 +19,12 @@ RAIZ = Path(__file__).resolve().parent
 RES = RAIZ / "resultados"
 TABELAS = ["02_checagens_qualidade.csv", "04_divisao_por_mes.csv", "06_funil_da_amostra.csv",
            "08_segmentos.csv", "09_resultado.csv", "10_bootstrap.csv"]
+# colunas que nenhum texto cita e que só servem para deixar número errado passar por acaso
+IGNORAR = {"reprovados_acumulados"}
 
 # parâmetros do plano e números que não são resultado (conferidos à mão uma vez)
-FIXOS = {0.001, 5, 80, 90, 95, 99, 2013, 2014, 2015, 2020, 2021, 2026,
-         1440, 390, 360, 195, 8, 14, 12, 25, 10, 11, 7, 3}
+FIXOS = {0.001, 5, 80, 90, 95, 99, 2013, 2014, 2015, 2021, 1440, 390, 360,
+         25}  # 25: dia de início do período com falha, escrito por extenso no README em inglês
 
 
 def valores():
@@ -47,7 +51,7 @@ def valores():
     for nome in TABELAS:
         with open(RES / nome, encoding="utf-8") as f:
             for linha in csv.DictReader(f):
-                guardar(list(linha.values()))
+                guardar([v for k, v in linha.items() if k not in IGNORAR])
     return vistos
 
 
@@ -79,7 +83,8 @@ def numeros_do_texto(texto, lingua):
 def texto_do_painel():
     h = (RAIZ / "painel.html").read_text(encoding="utf-8")
     h = re.sub(r"<(script|style|head)\b.*?</\1>", " ", h, flags=re.S)
-    return html.unescape(re.sub(r"<[^>]+>", " ", h))
+    atributos = re.findall(r'\b(?:alt|aria-label|title)="([^"]*)"', h)
+    return html.unescape(re.sub(r"<[^>]+>", " ", h) + " \n" + " \n".join(atributos))
 
 
 def main():

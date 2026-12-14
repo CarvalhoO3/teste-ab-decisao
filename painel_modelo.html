@@ -288,6 +288,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .regua-faixa { position: absolute; top: 2.2rem; height: 2rem; background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #D3C8B3 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); border-radius: 2px; }
 .regua-zero { position: absolute; top: 1.6rem; height: 3.2rem; border-left: 2px dashed var(--tinta); }
 .regua-ic { position: absolute; top: 2.95rem; height: 0.5rem; background: var(--cobalto); border-radius: 3px; }
+.regua-ic.mh { top: 3.08rem; height: 0.24rem; background: var(--tinta); }
 .regua-ponto { position: absolute; top: 2.65rem; width: 1.1rem; height: 1.1rem; margin-left: -0.55rem; border-radius: 50%; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); }
 .regua-rotulo { position: absolute; font-size: 0.75rem; color: var(--grafite); white-space: nowrap; transform: translateX(-50%); }
 .regua-rotulo.cima { top: 0.2rem; }
@@ -466,11 +467,11 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       <div class="decisao-cabeca">
         <div>
           <h2 id="decisao-titulo">A régua de decisão</h2>
-          <p class="apoio">A barra verde é o intervalo de confiança de 95% do efeito ({{ic_baixo}} a {{ic_alto}}). A faixa listrada é a zona de "efeito pequeno demais" (−5% a +5%), fixada no plano. O intervalo ficou inteiro abaixo de zero.</p>
+          <p class="apoio">A barra verde é o intervalo de 95% que decide, calculado sorteando testes inteiros ({{boot_ic_baixo}} a {{boot_ic_alto}}). O traço escuro por dentro é o intervalo de Mantel-Haenszel previsto no plano ({{ic_baixo}} a {{ic_alto}}), mais estreito porque supõe o mesmo efeito em todos os testes. A faixa listrada é a zona de "efeito pequeno demais" (−5% a +5%), fixada no plano. Os dois intervalos ficaram inteiros abaixo de zero.</p>
         </div>
-        <p class="veredito"><span class="veredito-num">{{lift}}</span><span class="veredito-rotulo">de cliques · IC 95% {{ic_baixo}} a {{ic_alto}}</span><span class="carimbo">Decisão: {{decisao}}</span></p>
+        <p class="veredito"><span class="veredito-num">{{lift}}</span><span class="veredito-rotulo">de cliques · IC 95% {{boot_ic_baixo}} a {{boot_ic_alto}}, sorteando testes</span><span class="carimbo">Decisão: {{decisao}}</span></p>
       </div>
-      <div class="regua so-com-js" id="regua" role="img" aria-label="Intervalo de confiança de {{ic_baixo}} a {{ic_alto}}, inteiro abaixo de zero e fora da faixa de −5% a +5%."></div>
+      <div class="regua so-com-js" id="regua" role="img" aria-label="Intervalo de 95% sorteando testes de {{boot_ic_baixo}} a {{boot_ic_alto}} e de Mantel-Haenszel de {{ic_baixo}} a {{ic_alto}}, os dois inteiros abaixo de zero e fora da faixa de −5% a +5%."></div>
       <ul class="saidas" id="saidas">
         <li data-saida="não lançar"><b>Não lançar</b>Intervalo inteiro abaixo de zero, ou cruzando o zero dentro de −5% a +5%.</li>
         <li data-saida="lançar"><b>Lançar</b>Intervalo inteiro acima de zero.</li>
@@ -488,8 +489,8 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
     </nav>
 
     <ul class="indicadores" aria-label="Números principais">
-      <li><span class="ind-rotulo">Efeito do título em pergunta</span><span class="ind-valor">{{lift}}</span><span class="ind-contexto">IC 95% de {{ic_baixo}} a {{ic_alto}}. Taxa de clique {{taxa_pergunta}} contra {{taxa_outras}}.</span></li>
-      <li><span class="ind-rotulo">Cliques perdidos por milhão de impressões</span><span class="ind-valor">{{por_milhao}}</span><span class="ind-contexto">Entre {{por_milhao_a}} e {{por_milhao_b}} (IC 95%), se a regra fosse adotada.</span></li>
+      <li><span class="ind-rotulo">Efeito do título em pergunta</span><span class="ind-valor">{{lift}}</span><span class="ind-contexto">IC 95% de {{boot_ic_baixo}} a {{boot_ic_alto}}, sorteando testes inteiros. Comparação feita dentro de cada teste.</span></li>
+      <li><span class="ind-rotulo">Cliques perdidos por milhão de impressões</span><span class="ind-valor">{{por_milhao}}</span><span class="ind-contexto">Entre {{boot_milhao_a}} e {{boot_milhao_b}} (IC 95%, sorteando testes), se a regra fosse adotada.</span></li>
       <li><span class="ind-rotulo">Testes que reprovaram na divisão do tráfego</span><span class="ind-valor">{{srm_pct}}</span><span class="ind-contexto">{{srm_reprovados}} de {{srm_checados}}. {{srm_dos_reprovados_no_periodo}} deles no período com falha conhecida.</span></li>
       <li><span class="ind-rotulo">Amostra por versão para ver 5%</span><span class="ind-valor">{{n_versao}}</span><span class="ind-contexto">Um teste típico tinha {{mediana_braco}} no menor braço. Só juntando os testes dá para ver.</span></li>
     </ul>
@@ -519,11 +520,11 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
       <span class="num">2 · Qualidade dos dados</span>
       <h2 id="s2">Dá para confiar na divisão do tráfego?</h2>
       <p class="resposta">Não em todos os testes. {{srm_reprovados}} de {{srm_checados}} reprovaram, e a checagem achou sozinha o período em que a randomização do site falhou.</p>
-      <p class="apoio">Num teste justo, cada versão recebe um número parecido de visitantes. Quando não recebe (sample ratio mismatch), o sorteio quebrou e o resultado não vale. Entre junho de 2013 e janeiro de 2014, {{srm_periodo_pct}} dos testes reprovaram; fora desse período, {{srm_fora_pct}}. Os autores da base confirmam a falha nesse período.</p>
+      <p class="apoio">Num teste justo, cada versão recebe um número parecido de visitantes. Quando não recebe (sample ratio mismatch), o sorteio quebrou e o resultado não vale. Entre 25/06/2013 e 10/01/2014, {{srm_periodo_pct}} dos testes reprovaram; fora desse período, {{srm_fora_pct}}. Os autores da base confirmam a falha nesse período.</p>
     </div>
     <div class="painel">
       <p class="painel-titulo">% dos testes reprovados na divisão do tráfego, por mês de início<span>Qui-quadrado por teste, reprovado se p &lt; 0,001. Em coral, o período com falha conhecida.</span></p>
-      <img class="reserva-img" src="graficos/divisao_por_mes.png" alt="Gráfico de colunas: a porcentagem de testes reprovados na divisão do tráfego fica perto de zero, exceto de junho de 2013 a janeiro de 2014, quando passa de 50%.">
+      <img class="reserva-img" src="graficos/divisao_por_mes.png" alt="Gráfico de colunas: a porcentagem de testes reprovados na divisão do tráfego fica perto de zero fora do período com falha conhecida (25/06/2013 a 10/01/2014). Dentro dele, o mês com mais reprovação é {{mes_pico}}, com {{mes_pico_pct}}.">
       <div class="so-com-js">
         <div class="colunas" id="meses" role="list" aria-label="Testes reprovados por mês"></div>
         <ol class="eixo" id="meses-eixo" aria-hidden="true"></ol>
@@ -595,8 +596,8 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
     <div class="secao-cabeca">
       <span class="num">4 · Resultado</span>
       <h2 id="s4">A pergunta ganha ou perde cliques?</h2>
-      <p class="resposta">Perde: {{lift}}, com intervalo de {{ic_baixo}} a {{ic_alto}}. O p-valor ({{p_valor}}) diz que a perda existe; o intervalo diz de quanto ela é.</p>
-      <p class="apoio">Conferi o intervalo de outro jeito, sorteando testes inteiros ({{boot_reamostras}} reamostras): {{boot_ic_baixo}} a {{boot_ic_alto}}. Fica mais largo porque os testes diferem entre si, e continua inteiro abaixo de zero.</p>
+      <p class="resposta">Perde: {{lift}}, com intervalo de {{boot_ic_baixo}} a {{boot_ic_alto}} sorteando testes inteiros. O p-valor ({{p_valor}}) diz que a perda existe; o intervalo diz de quanto ela é.</p>
+      <p class="apoio">O intervalo de Mantel-Haenszel previsto no plano dá {{ic_baixo}} a {{ic_alto}}. Ele trata cada impressão como independente e ignora que os testes diferem entre si; sorteando testes inteiros ({{boot_reamostras}} reamostras) o intervalo fica mais largo e continua inteiro abaixo de zero. É esse o que uso para decidir.</p>
       <p class="apoio">Sem tirar os testes com problema, o efeito fica em {{sens_lift}}: a limpeza muda pouco aqui, mas era a única forma de saber. Nos segmentos, todos ficam abaixo de zero, de {{seg_min}} a {{seg_max}}, mesmo depois da correção de Holm para 5 comparações.</p>
     </div>
     <div class="painel">
@@ -641,8 +642,8 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
     <div class="painel texto-longo">
       <ol class="lista-recomendacao">
         <li><span><strong>Não virar regra.</strong> O intervalo inteiro fica abaixo de zero, em todos os anos e nos dois tipos de teste. Pela regra combinada antes, a saída é "não lançar".</span></li>
-        <li><span><strong>Não proibir a pergunta.</strong> É uma média: a pergunta teve taxa de clique maior em {{pergunta_venceu}} dos {{testes_analise}} testes ({{pergunta_venceu_pct}}). Como padrão ela perde; um título específico ainda pode ser testado.</span></li>
-        <li><span><strong>Checar a divisão do tráfego em todo teste, antes do resultado.</strong> Aqui, {{srm_pct}} dos testes tinham o sorteio quebrado. Uma checagem automática teria avisado a equipe em junho de 2013, não meses depois.</span></li>
+        <li><span><strong>Não proibir a pergunta.</strong> Ela teve taxa de clique maior em {{pergunta_venceu}} dos {{testes_analise}} testes ({{pergunta_venceu_pct}}). Se a perda fosse igual em todos, o acaso sozinho daria cerca de {{venceu_acaso}} ({{venceu_acaso_pct}}), então a maior parte dessas vitórias é ruído de teste pequeno. As cerca de {{venceu_alem_do_acaso}} a mais indicam que o efeito varia de um teste para outro, e o próximo passo é descobrir em que tipo de título a perda é menor.</span></li>
+        <li><span><strong>Checar a divisão do tráfego em todo teste, antes do resultado.</strong> Aqui, {{srm_pct}} dos testes tinham o sorteio quebrado. Rodando em cada teste novo, a checagem marca o teste com sorteio quebrado assim que ele termina.</span></li>
         <li><span><strong>Parar de decidir regras com um teste só.</strong> Com {{mediana_braco}} visitantes por versão, um teste não vê diferenças de 5%. Para regras de redação, juntar testes parecidos, como foi feito aqui.</span></li>
       </ol>
     </div>
@@ -706,17 +707,19 @@ input[type="number"]:focus-visible, select:focus-visible { border-color: var(--c
 
   /* régua de decisão */
   (function () {
-    var r = N.resultado, el = document.getElementById("regua");
+    var r = N.resultado, b = N.bootstrap, el = document.getElementById("regua");
     var min = -20, max = 10, pos = function (v) { return ((v - min) / (max - min) * 100) + "%"; };
     var h = "";
-    var origem = (r.lift_pct - r.lift_ic_baixo_pct) / (r.lift_ic_alto_pct - r.lift_ic_baixo_pct) * 100;
+    var origem = function (s) { return (s.lift_pct - s.lift_ic_baixo_pct) / (s.lift_ic_alto_pct - s.lift_ic_baixo_pct) * 100; };
+    /* barra verde: intervalo sorteando testes (o que decide); traço escuro: Mantel-Haenszel */
+    var barra = function (s, classe) { return '<span class="' + classe + '" style="left:' + pos(s.lift_ic_baixo_pct) + ';width:calc(' + pos(s.lift_ic_alto_pct) + ' - ' + pos(s.lift_ic_baixo_pct) + ');transform-origin:' + origem(s) + '% 50%"></span>'; };
     h += '<span class="regua-faixa" style="left:' + pos(-5) + ';width:calc(' + pos(5) + ' - ' + pos(-5) + ')"></span>';
     h += '<span class="regua-eixo"></span><span class="regua-zero" style="left:' + pos(0) + '"></span>';
     h += '<span class="regua-rotulo cima fixo" style="left:' + pos(0) + '">0</span>';
     [-20, -15, -10, -5, 5, 10].forEach(function (v) { h += '<span class="regua-rotulo baixo" style="left:' + pos(v) + '">' + (v > 0 ? "+" : "") + pct(v, 0) + '</span>'; });
     /* o ponto, o intervalo e o rótulo partem do zero e andam juntos até a estimativa */
     h += '<span class="regua-movel" style="--de:' + (-r.lift_pct / (max - min) * 100) + '%">';
-    h += '<span class="regua-ic" style="left:' + pos(r.lift_ic_baixo_pct) + ';width:calc(' + pos(r.lift_ic_alto_pct) + ' - ' + pos(r.lift_ic_baixo_pct) + ');transform-origin:' + origem + '% 50%"></span>';
+    h += barra(b, "regua-ic") + barra(r, "regua-ic mh");
     h += '<span class="regua-ponto" style="left:' + pos(r.lift_pct) + '"></span>';
     h += '<span class="regua-rotulo cima" style="left:' + pos(r.lift_pct) + '"><strong id="regua-num">' + pct(r.lift_pct) + '</strong> pergunta</span>';
     h += '</span>';

@@ -41,14 +41,14 @@ def numero(x, casas, lingua):
 
 
 def textos(n, lingua):
-    r, d = n["resultado"], n["divisao_trafego"]
+    r, d, b = n["resultado"], n["divisao_trafego"], n["bootstrap"]
     pct = lambda x: numero(x, 1, lingua) + "%"  # noqa: E731
     if lingua == "pt":
         return {
             "lang": "pt-BR", "autor": "Luan Carvalho", "projeto": "Teste A/B do jeito certo",
             "pergunta": "Título em pergunta teve",
             "lift": pct(r["lift_pct"]), "sub": "de cliques", "decisao": "Decisão: " + n["decisao"],
-            "ic": f"IC 95%: {pct(r['lift_ic_baixo_pct'])} a {pct(r['lift_ic_alto_pct'])} · "
+            "ic": f"IC 95% sorteando testes: {pct(b['lift_ic_baixo_pct'])} a {pct(b['lift_ic_alto_pct'])} · "
                   f"{numero(r['testes'], 0, lingua)} testes A/B reais do Upworthy",
             "m1": f"Checagem de SRM achou {numero(d['reprovados'], 0, lingua)} testes com sorteio quebrado",
             "m1t": "Um defeito real da base, confirmado pelos autores.",
@@ -62,7 +62,7 @@ def textos(n, lingua):
         "lang": "en", "autor": "Luan Carvalho", "projeto": "A/B testing done right",
         "pergunta": "Question headlines got",
         "lift": pct(r["lift_pct"]), "sub": "clicks", "decisao": "Decision: don't ship",
-        "ic": f"95% CI: {pct(r['lift_ic_baixo_pct'])} to {pct(r['lift_ic_alto_pct'])} · "
+        "ic": f"95% CI resampling tests: {pct(b['lift_ic_baixo_pct'])} to {pct(b['lift_ic_alto_pct'])} · "
               f"{numero(r['testes'], 0, lingua)} real Upworthy A/B tests",
         "m1": f"SRM check flagged {numero(d['reprovados'], 0, lingua)} tests with broken randomization",
         "m1t": "A real defect in the dataset, confirmed by its authors.",

@@ -87,7 +87,9 @@ def rodar_sql(con, nome):
 
 # ---------------------------------------------------------------- estatística
 def mantel_haenszel(t):
-    """Combina os testes com pesos pelo tamanho (Mantel-Haenszel).
+    """Combina os testes comparando só dentro de cada teste (Mantel-Haenszel).
+
+    O peso de cada teste é n1*n0/N, que cresce com o tamanho: teste maior pesa mais.
 
     Para cada teste: a = cliques da pergunta, n1 = impressões da pergunta,
     c = cliques das outras, n0 = impressões das outras.
@@ -154,14 +156,19 @@ def bootstrap_por_teste(t, reamostras=REAMOSTRAS, semente=SEMENTE):
     n0 = t["impressoes_outras"].to_numpy(float)
     N = n1 + n0
     r_i, s_i = a * n0 / N, c * n1 / N
+    w = n1 * n0 / N                       # mesmo peso da diferença em mantel_haenszel
+    d_i = w * (a / n1 - c / n0)
     rng = np.random.default_rng(semente)
     k = len(t)
-    razoes = []
+    razoes, difs = [], []
     for _ in range(reamostras // 500):
         pesos = rng.multinomial(k, np.full(k, 1 / k), size=500)
         razoes.append((pesos @ r_i) / (pesos @ s_i))
+        difs.append((pesos @ d_i) / (pesos @ w))
     lift = 100 * (np.concatenate(razoes) - 1)
+    por_milhao = 1e6 * np.concatenate(difs)
     baixo, alto = np.percentile(lift, [100 * ALFA / 2, 100 * (1 - ALFA / 2)])
+    m_baixo, m_alto = np.percentile(por_milhao, [100 * ALFA / 2, 100 * (1 - ALFA / 2)])
     return {
         "reamostras": int(len(lift)),
         "semente": semente,
@@ -170,6 +177,36 @@ def bootstrap_por_teste(t, reamostras=REAMOSTRAS, semente=SEMENTE):
         "lift_ic_baixo_pct": float(baixo),
         "lift_ic_alto_pct": float(alto),
         "pct_reamostras_abaixo_de_zero": float(100 * np.mean(lift < 0)),
+        "por_milhao": float(1e6 * d_i.sum() / w.sum()),
+        "por_milhao_ic_baixo": float(m_baixo),
+        "por_milhao_ic_alto": float(m_alto),
+    }
+
+
+def vitorias_por_acaso(t, rr, reamostras=2000, semente=SEMENTE):
+    """Em quantos testes a pergunta "ganharia" só por acaso, se o efeito fosse igual em todos.
+
+    Em cada teste, a taxa das outras versões é p0 = cliques do teste / (n1*rr + n0) e a da
+    pergunta é p1 = p0*rr, com rr = razão de Mantel-Haenszel. Sorteia os cliques de cada braço
+    (binomial) e conta os testes em que a taxa da pergunta sai maior.
+    """
+    a = t["cliques_pergunta"].to_numpy(float)
+    n1 = t["impressoes_pergunta"].to_numpy(np.int64)
+    c = t["cliques_outras"].to_numpy(float)
+    n0 = t["impressoes_outras"].to_numpy(np.int64)
+    p0 = (a + c) / (n1 * rr + n0)
+    p1 = p0 * rr
+    rng = np.random.default_rng(semente)
+    contagens = np.array([np.sum(rng.binomial(n1, p1) / n1 > rng.binomial(n0, p0) / n0)
+                          for _ in range(reamostras)])
+    baixo, alto = np.percentile(contagens, [100 * ALFA / 2, 100 * (1 - ALFA / 2)])
+    esperado = int(round(contagens.mean()))
+    return {
+        "simulacoes": reamostras,
+        "esperado_por_acaso": esperado,
+        "pct_esperado_por_acaso": 100 * esperado / len(t),
+        "esperado_baixo": int(round(baixo)),
+        "esperado_alto": int(round(alto)),
     }
 
 
@@ -269,6 +306,15 @@ def textos(n):
         "boot_reamostras": br(n["bootstrap"]["reamostras"], 0),
         "pergunta_venceu": br(n["por_teste"]["testes_pergunta_venceu"], 0),
         "pergunta_venceu_pct": br(n["por_teste"]["pct_pergunta_venceu"]) + "%",
+        "venceu_acaso": br(n["por_teste"]["esperado_por_acaso"], 0),
+        "venceu_acaso_pct": br(n["por_teste"]["pct_esperado_por_acaso"]) + "%",
+        "venceu_acaso_baixo": br(n["por_teste"]["esperado_baixo"], 0),
+        "venceu_acaso_alto": br(n["por_teste"]["esperado_alto"], 0),
+        "venceu_alem_do_acaso": br(n["por_teste"]["alem_do_acaso"], 0),
+        "boot_milhao_a": br(abs(n["bootstrap"]["por_milhao_ic_alto"]), 0),
+        "boot_milhao_b": br(abs(n["bootstrap"]["por_milhao_ic_baixo"]), 0),
+        "mes_pico_pct": br(n["divisao_trafego"]["pct_reprovados_mes_pico"]) + "%",
+        "mes_pico": n["divisao_trafego"]["mes_pico"],
     }
 
 
@@ -359,12 +405,12 @@ def escrever_conclusoes(n):
 
 **Decisão: {t['decisao']}.** Nos {t['testes_analise']} testes limpos, o título em forma de pergunta teve {t['lift']} de cliques em relação aos outros títulos do mesmo teste (IC 95%: {t['ic_baixo']} a {t['ic_alto']}; p-valor {t['p_valor']}). A cada 1 milhão de impressões, isso dá cerca de {t['por_milhao']} cliques a menos (IC 95%: {t['por_milhao_a']} a {t['por_milhao_b']}).
 
-- Taxa de clique: {t['taxa_pergunta']} nas versões em pergunta, {t['taxa_outras']} nas outras.
+- Taxa de clique somando todos os testes, sem comparar dentro de cada teste: {t['taxa_pergunta']} nas versões em pergunta, {t['taxa_outras']} nas outras. Essa soma mistura testes diferentes; o efeito acima vem da comparação dentro de cada teste.
 - Divisão do tráfego: {t['srm_reprovados']} de {t['srm_checados']} testes reprovaram ({t['srm_pct']}). No período com problema conhecido, {t['srm_periodo_pct']}; fora dele, {t['srm_fora_pct']}. {t['srm_dos_reprovados_no_periodo']} dos reprovados estão nesse período.
 - Versões repetidas (mesmo título e imagem no mesmo teste): {t['repetidas']}. Ids repetidos, impressões zero e cliques acima das impressões: nenhum.
 - Amostra: para ver 5% de efeito com taxa de base {t['taxa_base']} são precisos {t['n_versao']} visitantes por versão. A mediana do menor braço de um teste foi {t['mediana_braco']}; testes com amostra suficiente sozinhos: {t['testes_com_amostra']}. A análise combinada tem poder de {t['poder_combinado']}.
-- Bootstrap por teste ({t['boot_reamostras']} reamostras de testes inteiros, semente fixa): IC 95% de {t['boot_ic_baixo']} a {t['boot_ic_alto']}. Mais largo que o de Mantel-Haenszel, porque inclui a variação entre testes, e ainda inteiro abaixo de zero.
-- Teste a teste: a versão em pergunta teve taxa de clique maior em {t['pergunta_venceu']} dos {t['testes_analise']} testes ({t['pergunta_venceu_pct']}). A perda é a média, e há muitos testes em que a pergunta ganhou.
+- Bootstrap por teste ({t['boot_reamostras']} reamostras de testes inteiros, semente fixa): IC 95% de {t['boot_ic_baixo']} a {t['boot_ic_alto']}, ou de {t['boot_milhao_a']} a {t['boot_milhao_b']} cliques a menos por milhão de impressões. Mais largo que o de Mantel-Haenszel, porque inclui a variação entre testes, e ainda inteiro abaixo de zero.
+- Teste a teste: a versão em pergunta teve taxa de clique maior em {t['pergunta_venceu']} dos {t['testes_analise']} testes ({t['pergunta_venceu_pct']}). Com a mesma perda em todos os testes, o acaso sozinho daria cerca de {t['venceu_acaso']} ({t['venceu_acaso_pct']}; de {t['venceu_acaso_baixo']} a {t['venceu_acaso_alto']} em 95% das simulações). A maior parte dessas vitórias é ruído de testes pequenos; as cerca de {t['venceu_alem_do_acaso']} a mais indicam que o efeito varia entre testes.
 - Sensibilidade (todos os {t['sens_testes']} testes, sem limpeza): {t['sens_lift']} (IC 95%: {t['sens_ic_baixo']} a {t['sens_ic_alto']}). A decisão não muda.
 - Segmentos (correção de Holm): {t['segs_abaixo']} de {t['segs_total']} ficam com o intervalo inteiro abaixo de zero e significativos depois da correção. Efeito por segmento vai de {t['seg_min']} a {t['seg_max']}.
 """
@@ -376,7 +422,9 @@ def gerar_painel(n, por_mes, principal):
     # premissas dos textos fixos do painel e do README: se mudarem, os textos precisam ser revistos
     if (n["decisao"] != "não lançar" or n["decisao_sensibilidade"] != "não lançar"
             or t["segs_abaixo"] != t["segs_total"] or n["poder"]["testes_com_amostra"] != 0
-            or n["bootstrap"]["lift_ic_alto_pct"] >= 0):
+            or n["bootstrap"]["lift_ic_alto_pct"] >= 0
+            or n["por_teste"]["testes_pergunta_venceu"] <= n["por_teste"]["esperado_alto"]
+            or not n["por_teste"]["esperado_por_acaso"] > n["por_teste"]["testes_pergunta_venceu"] / 2):
         raise SystemExit("O resultado mudou: revisar os textos do painel e do README.")
     dados = {
         "n": n,
@@ -429,6 +477,11 @@ def main():
         "reprovados_fora_periodo": int(fora["reprovado"].sum()),
         "pct_dos_reprovados_no_periodo": 100 * dentro["reprovado"].sum() / srm["reprovado"].sum(),
     }
+    pico = por_mes.loc[por_mes["pct_reprovados"].idxmax()]
+    meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
+             "setembro", "outubro", "novembro", "dezembro"]
+    srm_resumo["mes_pico"] = f"{meses[int(pico['mes'][5:]) - 1]} de {pico['mes'][:4]}"
+    srm_resumo["pct_reprovados_mes_pico"] = float(pico["pct_reprovados"])
     # premissa dos textos: a checagem acha sozinha o período com problema
     if not srm_resumo["pct_reprovados_periodo_problema"] > 5 * srm_resumo["pct_reprovados_fora_periodo"]:
         raise SystemExit("A checagem de divisão não destacou o período com problema: revisar os textos.")
@@ -451,7 +504,9 @@ def main():
     venceu = (principal["cliques_pergunta"] / principal["impressoes_pergunta"]
               > principal["cliques_outras"] / principal["impressoes_outras"])
     por_teste = {"testes": int(len(principal)), "testes_pergunta_venceu": int(venceu.sum()),
-                 "pct_pergunta_venceu": float(100 * venceu.mean())}
+                 "pct_pergunta_venceu": float(100 * venceu.mean()),
+                 **vitorias_por_acaso(principal, 1 + r["lift_pct"] / 100)}
+    por_teste["alem_do_acaso"] = por_teste["testes_pergunta_venceu"] - por_teste["esperado_por_acaso"]
 
     # 4) tamanho de amostra e poder
     taxa_base = r["cliques_outras"] / r["impressoes_outras"]

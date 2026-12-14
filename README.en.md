@@ -11,7 +11,7 @@ Data:     2,557 real headline A/B tests from Upworthy, 2013 to 2015
 
 ## Decision: don't ship
 
-Across the 2,557 tests that passed the quality checks, question headlines got **10.7% fewer clicks** than the other variants of the same test. The 95% confidence interval runs from −11.3% to −10.0%. I recomputed the interval by resampling whole tests (bootstrap, 4,000 resamples) and it widened to −12.2% to −9.1%, still entirely below zero. As a house rule, questions would cost about 1,139 clicks per 1 million impressions (between 1,070 and 1,208).
+Across the 2,557 tests that passed the quality checks, question headlines got **10.7% fewer clicks** than the other variants of the same test. The 95% interval I use to decide resamples whole tests (bootstrap, 4,000 resamples) and runs from −12.2% to −9.1%, entirely below zero. The Mantel-Haenszel interval from the plan gives −11.3% to −10.0%; it is too narrow (explained below), and both lead to the same decision. As a house rule, questions would cost about 1,139 clicks per 1 million impressions (between 965 and 1,307, also resampling tests).
 
 The decision rule was written before I opened the data, in [PLANO-DO-TESTE.md](PLANO-DO-TESTE.md) (Portuguese): an interval entirely below zero means don't ship.
 
@@ -19,11 +19,11 @@ The decision rule was written before I opened the data, in [PLANO-DO-TESTE.md](P
 
 ## Why I trust the number
 
-Before looking at any result, I checked whether each test split its traffic fairly (sample ratio mismatch). 3,530 of 22,741 tests failed (15.5%). Almost all of them sit in one window: from June 2013 to January 2014, 70.1% of tests failed, against 0.5% outside it. The archive's authors warn that the site's randomization broke in that period. The check found the defect without being told where to look, and those tests were dropped.
+Before looking at any result, I checked whether each test split its traffic fairly (sample ratio mismatch). 3,530 of 22,741 tests failed (15.5%). Almost all of them sit in one window: from 25 June 2013 to 10 January 2014, 70.1% of tests failed, against 0.5% outside it. The archive's authors warn that the site's randomization broke in that period. The check found the defect without being told where to look, and those tests were dropped.
 
 ![Share of tests failing the traffic split check, by month](graficos/divisao_por_mes.png)
 
-The comparison happens inside each test: question variants against the other variants of the same test, randomized to the same audience over the same period. Tests are pooled with Mantel-Haenszel weights, so one huge test or one unusual month cannot decide alone. Click-through rate was 0.98% for questions and 1.05% for the rest.
+The comparison happens inside each test: question variants against the other variants of the same test, randomized to the same audience over the same period. Tests are pooled with the Mantel-Haenszel method, which only compares variants within the same test and never mixes one test with another. Each test is weighted by its size, so a bigger test counts more. Adding up all impressions and clicks at once would mix tests with different audiences and periods and give an unfair comparison.
 
 Without any cleaning, using all 3,222 tests that have both kinds of headline, the effect would be −11.0% (−11.5% to −10.5%). Same decision, and the only way to know that was to run it.
 
@@ -76,9 +76,9 @@ I kept the 15,396 variants that repeat headline and image within a test. To a vi
 
 One planned check was impossible: whether a visitor landed in both groups. The archive has only per-variant totals, with no person-level data. I wrote that down in the plan and on the dashboard instead of pretending it was checked.
 
-The interval I published first (−11.3% to −10.0%) was too narrow for what it claimed. It treats every impression as independent and assumes the same effect in every test. Resampling whole tests more than doubled its width. The decision held, and now both intervals are shown.
+The interval I published first (−11.3% to −10.0%, the Mantel-Haenszel one from the plan) was too narrow for what it claimed. It treats every impression as independent and assumes the same effect in every test. Resampling whole tests more than doubled its width. The decision held; the bootstrap interval now decides, and the Mantel-Haenszel one is shown next to it.
 
-I would not ban questions either. In 920 of the 2,557 tests (36.0%) the question variant had the higher click-through rate. The loss is an average, and a specific headline still deserves a test.
+I would not ban questions either. In 920 of the 2,557 tests (36.0%) the question variant had the higher click-through rate, but much of that is noise: with arms this size, if the loss were the same in every test, chance alone would give about 699 tests (27.3%; 656 to 743 in 95% of 2,000 simulations). The roughly 221 extra wins suggest the effect varies from test to test, without telling which headlines do well as questions.
 
 ## Where this memo could be wrong
 
@@ -101,7 +101,7 @@ python -m venv .venv
 
 The script downloads the data from OSF into `dados/` (not tracked by Git), builds the SQLite database, runs the 6 queries in `sql/`, computes the statistics and writes `resultados/`, `graficos/` and `painel.html`. Two runs give identical files (the bootstrap uses a fixed seed). It stops with an error if the data changes size or if the result changes enough to make the dashboard text wrong.
 
-`conferir_textos.py` checks that every number in both READMEs and in the dashboard appears in the files under `resultados/`. `previews/gerar_previews.py` opens the dashboard with Playwright at 1440, 390 and 360 px, checks the console and horizontal scroll, and builds the preview images.
+`conferir_textos.py` looks up every number in both READMEs and in the dashboard (visible text, `alt` and `aria-label`) in `numeros.json` and the summary tables under `resultados/`, at the rounding it was written with. It catches numbers that come from nowhere, but it does not check that a number sits in the right sentence, and it lets through integers up to 10 and a short list of fixed values (plan parameters, years, screen widths). `previews/gerar_previews.py` opens the dashboard with Playwright at 1440, 390 and 360 px, checks the console and horizontal scroll, and builds the preview images.
 
 ## Source and licenses
 
